@@ -3,6 +3,11 @@
 
 #include "rg_types.h"
 
+int player_models_point_hits(void);
+void audio_set_court_crowd(int enabled);
+int audio_court_has_crowd(void);
+int audio_point_applause(int winner, int hits);
+
 /* =========================================================================
  * Foundation: RNG (src/game/rng.c)
  * ========================================================================= */

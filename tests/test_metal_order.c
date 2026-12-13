@@ -1385,7 +1385,7 @@ static void check_match_setup(DemoFrame *frame, SDLPreviewUI *ui, SDL_Renderer *
     key.key.scancode = SDL_SCANCODE_SPACE;
     sdl_preview_input_update(renderer, &key, &input);
     rg_app_step_frame();
-    CHECK(g_team1_head->entity->serve_phase == 1);
+    CHECK(g_team1_head->entity->serve_phase == 1 && g_ball_hidden_flag);
     /* Bounce aid (on by default): the human's aimed landing point shows during the toss as the
      * viseur16m.bnk billboard and responds live to directional/hold input. */
     frame->markers = frame->count = 0;
@@ -1426,6 +1426,7 @@ static void check_match_setup(DemoFrame *frame, SDLPreviewUI *ui, SDL_Renderer *
         }
         rg_app_step_frame();
         if (tick < impact) CHECK(g_server_node->entity->pos_x == locked_x);
+        CHECK(g_ball_hidden_flag == (tick < 23));
         if (tick == 23) {
             CHECK(g_ball_pos_x == locked_x + 70 && g_ball_pos_y == 170 && g_ball_pos_z == locked_z + 50);
             CHECK(g_server_node->entity->mesh_obj->z == locked_z + 16);
@@ -1572,6 +1573,41 @@ static void check_demo_court_and_ball(SDL_Renderer *renderer)
     if (menu_capture && *menu_capture) CHECK(SDL_SaveBMP(menu, menu_capture));
     SDL_DestroySurface(menu);
 
+    if (getenv("RG98_CHECK_VENUES")) {
+        check_court_previews(&ui, renderer);
+        char names[RG_LOCAL_COURT_COUNT][32];
+        CHECK(asset_load_tournois_index_dat("terrains/tournois.dat", names, RG_LOCAL_COURT_COUNT, NULL)
+              == RG_LOCAL_COURT_COUNT);
+        for (int i = 0; i < RG_LOCAL_COURT_COUNT; ++i) {
+            TerrainSummary court;
+            char path[64];
+            SDL_snprintf(path, sizeof path, "terrains/%s", names[i]);
+            CHECK(asset_load_terrain_single_dat(path, &court) == 0);
+            CHECK(menu_start_court_session(APP_STATE_MATCH, i, 1, 0, 1));
+            CHECK(sky_loaded() && g_court_net_mesh && g_scene3d_head);
+            CHECK(!SDL_strcasecmp(g_scene3d_head->name, court.body_file));
+            CHECK(frame.scene.crowd_enabled == (i < RG_ATP_TOURNAMENT_COUNT));
+            CHECK(audio_point_applause(1, 11) == (frame.scene.crowd_enabled ? 7 : 0));
+            CHECK(g_court.restitution_xz > 0 && g_court.restitution_y > 0);
+            frame.draw_count = frame.triangles = frame.net = frame.players = frame.count = 0;
+            CHECK(SDL_RenderClear(renderer));
+            sdl_preview_ui_background(&ui, renderer);
+            sdl_material_begin_list(&frame.scene);
+            pal_video_set_scene_visitor(draw_demo, &frame);
+            rg_app_step_frame();
+            pal_video_set_scene_visitor(NULL, NULL);
+            CHECK(!frame.scene.failed && frame.triangles && frame.net && frame.players == 2);
+            CHECK(!frame.count && g_ball_hidden_flag && g_camera_state);
+            CHECK(sdl_material_end_list(&frame.scene));
+            capture_venue(renderer, i, "match");
+            printf("Venue %02d %s %s crowd=%d bounce=%d/%d\n", i, court.body_file,
+                   court.sky_file, court.crowd_enabled, g_court.restitution_xz, g_court.restitution_y);
+            g_match_exit_requested = 1;
+            rg_app_step_frame();
+            CHECK(g_app_state == APP_STATE_MENU && !g_scene3d_head);
+        }
+        goto cleanup;
+    }
     check_audio_sliders(&ui, renderer);
     check_credits_page(&ui, renderer);
     capture_menu_pages(&ui, renderer);
@@ -1835,8 +1871,29 @@ static void check_demo_court_and_ball(SDL_Renderer *renderer)
     sdl_preview_input_update(renderer, &key, &input);
     CHECK(g_app_state == APP_STATE_MENU && !g_scene3d_head); /* Escape ends the demo at once */
     check_match_setup(&frame, &ui, renderer);
-    rg_app_step_input(0, 0, 0, 0x3f);
+    SDLPreviewInput live = {0};
+    SDL_Event f5 = { .key = { .type = SDL_EVENT_KEY_DOWN, .down = true, .scancode = SDL_SCANCODE_F5 } };
+    sdl_preview_input_update(renderer, &f5, &live);
+    CHECK(live.key == 0x3f);
+    rg_app_step_input(0, 0, 0, live.key);
+    CHECK(!g_match_paused && !menu_pause_active());
+    f5.key.down = false;
+    f5.type = SDL_EVENT_KEY_UP;
+    sdl_preview_input_update(renderer, &f5, &live);
     CHECK(g_camera_state == g_cam_list_head && g_camera_preset == 1 && camera_view_index() == 1);
+    const int views = camera_view_count();
+    CHECK(views > 2);
+    rg_app_step_input(0, 0, 0, 0x3e);
+    rg_app_step_input(0, 0, 0, 0x3f);
+    CHECK(g_replay_active && camera_view_index() == 2 && g_camera_preset == 1);
+    rg_app_step_input(0, 0, 0, 0x3e);
+    CHECK(!g_replay_active && camera_view_index() == 1 && g_camera_preset == 1);
+    for (int view = 2; view <= views; ++view) {
+        rg_app_step_input(0, 0, 0, 0x3f);
+        CHECK(camera_view_index() == view % views && !g_match_paused);
+        camera_begin_court_view(0);
+        CHECK(camera_view_index() == view % views);
+    }
     g_camera_preset = 0;
     rg_app_step_frame();
     rg_app_step_input(0, 0, 0, 1);
@@ -1870,6 +1927,7 @@ static void check_demo_court_and_ball(SDL_Renderer *renderer)
         rg_app_step_frame();
         CHECK(g_app_state == APP_STATE_MENU && !g_scene3d_head);
     }
+cleanup:
     sdl_preview_ui_destroy(&ui);
     CHECK(SDL_SetRenderTarget(renderer, NULL));
     SDL_DestroyTexture(target);

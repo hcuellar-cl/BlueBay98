@@ -148,19 +148,36 @@ static void check_full_cd_sfx_bank(void)
     g_audio_sfx_vol = 100;
 
     int loaded = audio_load_hit_serve_sfx();
-    CHECK(loaded == 30);
+    CHECK(loaded == 36);
 
     /* Verify every Full CD slot (10 rally hits, 5 serves, 7 core SFX, 8 crowd/umpire) has real PCM */
     static const int kRequiredSlots[] = {
         0, 1, 2, 3, 4, 5, 6, 7,
         10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
         20, 21, 22, 23, 24,
-        25, 26, 27, 28, 29, 30, 31
+        25, 26, 27, 28, 29, 30, 31, 33, 34, 35, 36, 37, 39
     };
     for (size_t i = 0; i < sizeof(kRequiredSlots) / sizeof(kRequiredSlots[0]); ++i) {
         int s = kRequiredSlots[i];
         CHECK(g_sfx_table[s].adr != NULL && g_sfx_table[s].len > 64 && g_sfx_table[s].freq >= 8000);
     }
+
+    /* An audience stream must stop immediately when leaving a staffed court. */
+    float audience[2048];
+    audio_set_court_crowd(1);
+    CHECK(audio_point_applause(1, 11) == 7);
+    bool heard = false;
+    for (int i = 0; i < 32 && !heard; ++i) {
+        CHECK(rg_native_audio_render(audience, 1024));
+        for (int j = 0; j < 2048; ++j)
+            if (fabsf(audience[j]) > 0.0001f) heard = true;
+    }
+    CHECK(heard);
+    audio_set_court_crowd(0);
+    CHECK(audio_point_applause(1, 11) == 0);
+    CHECK(rg_native_audio_render(audience, 1024));
+    CHECK(rg_native_audio_render(audience, 1024));
+    for (int j = 0; j < 2048; ++j) CHECK(fabsf(audience[j]) < 0.00001f);
 
     /* Verify 0x00462efe speed-scaled hit volume produces strictly louder rendered PCM */
     crt_srand(42);
@@ -173,7 +190,7 @@ static void check_full_cd_sfx_bank(void)
 
     audio_shutdown_miles();
     pal_vfs_shutdown();
-    printf("verified 30/30 Full CD WAV slots & 0x00462efe speed-scaled PCM RMS (%.4f < %.4f, serve=%.4f)\n",
+    printf("verified 30 WAV slots, 6 audience streams, court silence & 0x00462efe speed-scaled PCM RMS (%.4f < %.4f, serve=%.4f)\n",
            rms_soft, rms_hard, rms_serve);
 }
 

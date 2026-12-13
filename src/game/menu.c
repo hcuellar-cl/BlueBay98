@@ -94,7 +94,7 @@ int menu_start_court_session(AppState state, int court, int humans, int doubles,
         fprintf(stderr, "Unable to load court %d\n", court);
         return 0;
     }
-    if (state == APP_STATE_DEMO && (unsigned)court < RG_ATP_TOURNAMENT_COUNT)
+    if ((unsigned)court < RG_ATP_TOURNAMENT_COUNT)
         court_apply_surface_physics(g_atp_surface[court]);
     camera_begin_court_view(state == APP_STATE_DEMO);
     g_match_exit_requested = 0;

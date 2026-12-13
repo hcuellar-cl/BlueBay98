@@ -67,6 +67,9 @@ bool sdl_key_bindings_event(SDLKeyBindings *panel, const SDL_Event *event,
     } else {
         panel->status = NULL;
         switch (key) {
+        case SDL_SCANCODE_F1:
+            g_fine_aim = !g_fine_aim;
+            break;
         case SDL_SCANCODE_LEFT:
         case SDL_SCANCODE_RIGHT:
         case SDL_SCANCODE_TAB:
@@ -111,6 +114,8 @@ void sdl_key_bindings_draw(const SDLKeyBindings *panel, SDL_Renderer *renderer)
         SDL_RenderDebugText(renderer, 156, y, actions[i]);
         SDL_RenderDebugTextFormat(renderer, 332, y, "%.16s", bind->label[0] ? bind->label : "-");
     }
+    SDL_RenderDebugTextFormat(renderer, 152, 329, "F1  Lateral aim (human)  %s",
+                              g_fine_aim ? "Fine" : "Original");
     const char *hint = panel->capturing ? "Press a key  /  Esc cancels" : "Up / Down selects  /  Enter changes";
     SDL_RenderDebugText(renderer, 152, 352, hint);
     if (panel->status) SDL_RenderDebugText(renderer, 152, 370, panel->status);

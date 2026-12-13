@@ -109,7 +109,12 @@ static void test_replay_audio_edges(void)
     replay_reset_buffer();
 
     score_reset_match();
+    audio_set_court_crowd(1);
     const unsigned outs = g_pal_out_cues;
+    g_ball_out_flag = 1;
+    match_score_and_announce();
+    CHECK(g_hud_point_cue == 1 && g_pal_out_cues == outs + 1);
+    audio_set_court_crowd(0);
     g_ball_out_flag = 1;
     match_score_and_announce();
     CHECK(g_hud_point_cue == 1 && g_pal_out_cues == outs + 1);
@@ -415,6 +420,32 @@ static void test_human_lockon_reticle_and_fatigue(void)
     printf("[PASS] human State 1 lock-on aiming, depth charge (+0x3d33) & 2-speed fatigue ring (+0x4fe1)\n");
 }
 
+static void test_aim_and_audience(void)
+{
+    PlayerEntity p = { .is_human = 1, .court_side = 1, .hist_len = 5 };
+    PlayerListNode node = { .entity = &p };
+    asset_init_interf_defaults(&g_interf_cfg);
+    memset(p.hist_right, 1, 5);
+    memset(p.hist_btn[0], 1, 5);
+    ai_update_controller(&node);
+    CHECK(p.cnt_right == 18);
+    const int depth = p.a_hold;
+    g_fine_aim = 1;
+    ai_update_controller(&node);
+    CHECK(p.cnt_right == 5 && p.a_hold == depth);
+    p.is_human = 0;
+    ai_update_controller(&node);
+    CHECK(p.cnt_right == 18);
+    g_fine_aim = 0;
+    audio_set_court_crowd(0);
+    const uint32_t seed = crt_rand_get_seed();
+    CHECK(!audio_point_applause(1, 3) && !audio_point_applause(1, 11));
+    audio_set_court_crowd(1);
+    CHECK(!audio_point_applause(0, 3) && audio_point_applause(1, 11) == 7);
+    CHECK(crt_rand_get_seed() == seed);
+    audio_set_court_crowd(0);
+}
+
 int main(void)
 {
     gfx_build_all_luts();
@@ -426,6 +457,7 @@ int main(void)
     test_native_human_contact_and_serve();
     test_human_lockon_reticle_and_fatigue();
     test_doubles_service();
+    test_aim_and_audience();
     printf("ALL PHASE 4B MATCH/REPLAY/AUDIO TESTS PASSED.\n");
     return 0;
 }

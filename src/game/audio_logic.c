@@ -11,6 +11,7 @@
 #include "rg_globals.h"
 #include "rg_pal.h"
 #include <math.h>
+#include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -79,9 +80,39 @@ void audio_init_all(void)
     g_redbook_open = 1; /* Full CD Redbook WAV tracks 2..12 available via PAL */
 }
 
+static int crowd_enabled;
+static int applause_channel = -1;
+
+int audio_court_has_crowd(void)
+{
+    return crowd_enabled;
+}
+
+void audio_set_court_crowd(int enabled)
+{
+    if (applause_channel >= 0) pal_audio_stop_chan(applause_channel);
+    applause_channel = -1;
+    crowd_enabled = enabled != 0;
+}
+
+/* Full CD 0x0045a15e, RIP 0x0045a44b. Zero means silence. */
+int audio_point_applause(int winner, int hits)
+{
+    if (!crowd_enabled || !winner) return 0;
+    if (hits < 4 && crt_rand() % 5 == 1) return 0;
+    const int clip = hits >= 11 ? 7 : crt_rand() % 6;
+    if (clip && g_audio_enabled && g_audio_crowd_vol > 0) {
+        if (applause_channel >= 0) pal_audio_stop_chan(applause_channel);
+        applause_channel = audio_play_sound_free_chan(&g_sfx_table[32 + clip],
+                                                     g_audio_crowd_vol * 127 / 100, 64);
+    }
+    return clip;
+}
+
 void audio_shutdown_miles(void)
 {
     int i;
+    audio_set_court_crowd(0);
     audio_redbook_stop();
     for (i = 0; i < RG_SFX_TABLE_MAX; ++i) {
         audio_free_wav_sample(&g_sfx_table[i]);
@@ -103,6 +134,7 @@ int audio_play_sfx_sample(int chan, const SFX *sfx, int vol, int pan, int loop_c
     if (chan < 0 || chan >= g_audio_num_channels) {
         return 0;
     }
+    if (chan == applause_channel) applause_channel = -1;
     return pal_audio_play_sfx_chan(chan, sfx->adr, sfx->len, sfx->freq,
                                   sfx->type ? 2 : 1, sfx->depth, vol, pan, loop_count);
 }
@@ -182,6 +214,21 @@ int audio_load_hit_serve_sfx(void)
         if (audio_load_wav_sample(path, &g_sfx_table[20 + i]) == 0) {
             loaded++;
         }
+    }
+    for (int i = 1; i <= 7; ++i) {
+        if (i == 6) continue;
+        int16_t *pcm;
+        size_t samples;
+        snprintf(path, sizeof(path), "Sons/appl%d.snd", i);
+        SFX *sample = &g_sfx_table[32 + i];
+        audio_free_wav_sample(sample);
+        if (audio_load_snd_raw(path, &pcm, &samples) != 0) continue;
+        if (samples > INT32_MAX / 2) {
+            free(pcm);
+            continue;
+        }
+        *sample = (SFX){ .adr = pcm, .len = (int32_t)(samples * 2), .freq = 22050, .depth = 16 };
+        ++loaded;
     }
     return loaded;
 }

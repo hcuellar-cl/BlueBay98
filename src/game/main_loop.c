@@ -98,6 +98,7 @@ void rg_app_step_input(int mouse_x, int mouse_y, int mouse_click, int key_scanco
             match_update_and_render_frame();
             g_last_scancode = 0;
             if (g_match_exit_requested || g_match_over_flag) {
+                audio_set_court_crowd(0);
                 player_models_release();
                 scene3d_free_all_objects();
                 g_match_exit_requested = 0;

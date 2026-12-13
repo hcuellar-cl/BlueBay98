@@ -8,7 +8,7 @@ typedef struct {
     int fullscreen, widescreen, msaa;
     int muted, hud_mode;
     int master_volume, music_volume, sfx_volume, umpire_volume, crowd_volume;
-    int gender, camera, difficulty, sets_to_win, rebound_aid, camera_preset;
+    int gender, camera, difficulty, sets_to_win, rebound_aid, camera_preset, fine_aim;
 } PreviewSettings;
 
 void preview_settings_load(const char *root, PreviewSettings *settings);

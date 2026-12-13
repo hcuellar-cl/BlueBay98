@@ -48,6 +48,7 @@ typedef struct ReplayFrameSnap {
 
 static ReplayFrameSnap s_replay_buf[RG_REPLAY_FRAMES];
 static CameraDef      *s_saved_match_cam = NULL;
+static int s_replay_camera_override;
 static int             s_replay_last_audio_frame = -1;
 static int32_t         s_redbook_poll_counter = 0;
 
@@ -73,6 +74,7 @@ int32_t g_match_points_played   = 0;
  * ========================================================================= */
 void replay_reset_buffer(void)
 {
+    s_replay_camera_override = 0;
     memset(s_replay_buf, 0, sizeof(s_replay_buf));
     s_replay_last_audio_frame = -1;
     g_replay_write_idx  = 0;
@@ -115,6 +117,14 @@ static void apply_camera(ReplayCameraSnap camera)
         g_lens_y = camera.lens_y;
         gfx_build_invz_luts();
     }
+}
+
+static void update_court_camera(void)
+{
+    camera_select_next();
+    const CameraDef *cam = g_camera_state;
+    apply_camera((ReplayCameraSnap){cam->cur_x, cam->cur_y, cam->cur_z,
+                                   cam->cur_rot_x, cam->cur_rot_y, cam->cur_lens_x, cam->cur_lens_y});
 }
 
 static void apply_player(PlayerEntity *player, ReplayPlayerSnap snap)
@@ -276,6 +286,7 @@ void replay_render_frame(void)
         }
     }
 
+    if (g_replay_active && s_replay_camera_override && g_camera_state) update_court_camera();
     if (fidx != s_replay_last_audio_frame && rf->sfx_id < RG_SFX_TABLE_MAX) {
         pal_audio_play_sfx_id((int)rf->sfx_id, rf->sfx_vol > 0.0f ? rf->sfx_vol : 1.0f);
     }
@@ -320,6 +331,7 @@ int match_load_court(int court_index)
         scene3d_free_object(mesh);
         return -1;
     }
+    audio_set_court_crowd(court.crowd_enabled);
     mesh->visible = 1;
     /* TERRAIN DAT tokens after DecalCiel, in file order. */
     const int16_t *bounds = court.geom;
@@ -481,7 +493,8 @@ void match_handle_hotkeys(void)
         g_last_scancode = 0;
     } else if (sc == 0x3e) { /* F4: enter/exit Instant Replay (Manuel.pdf p.7) */
         if (!g_replay_active) {
-            s_saved_match_cam          = g_camera_state;
+            s_saved_match_cam = g_camera_state;
+            s_replay_camera_override = 0;
             s_replay_last_audio_frame  = -1;
             g_cam_target_suppress_flag = 1;
             g_replay_active            = 1;
@@ -499,7 +512,12 @@ void match_handle_hotkeys(void)
         }
         g_last_scancode = 0;
     } else if (sc == 0x3f) { /* F5: cycle camera */
+        const int preset = g_camera_preset;
         camera_cycle_court_view();
+        if (g_replay_active) {
+            g_camera_preset = preset;
+            s_replay_camera_override = g_camera_state != s_saved_match_cam;
+        }
         g_last_scancode = 0;
     } else if (sc == 0x42) { /* F8: show scoreboard HUD (0xb4 = 180 ticks) */
         g_cooldown_timers[2] = 0xb4;
@@ -565,7 +583,7 @@ void match_clear_shot_input(void)
 void match_prepare_next_point(void)
 {
     s_waiting_for_reactions = 0;
-    g_ball_hidden_flag = 0;
+    g_ball_hidden_flag = 1; /* Wait for the serve release keyframe. */
     match_clear_shot_input();
     PlayerListNode *cur;
     uint32_t        total_pts = (uint32_t)g_score_team1.points + (uint32_t)g_score_team2.points;
@@ -643,16 +661,12 @@ void match_score_and_announce(void)
 
     /* One result drives both the preview caption and the sound (0x00460935 L364-379). */
     g_hud_point_cue = g_ball_let_flag ? 3 : g_ball_fault_flag ? 2 : g_ball_out_flag ? 1 : 0;
-    if (g_ball_let_flag) {
-        pal_audio_play_sfx_id(3, 1.0f); /* Sons/filet.wav (0x00a08aff) */
-    } else if (g_ball_fault_flag || g_ball_out_flag) {
-        pal_audio_play_sfx_id(5, 1.0f); /* Sons/faute.wav (0x00a08afe) */
-    } else {
-        int appl_slot = (crt_rand() % 2 == 0) ? 4 : 29; /* applau1 / applau2 */
-        if (!g_sfx_table[appl_slot].adr) appl_slot = 4;
-        pal_audio_play_sfx_id(appl_slot, 1.0f);
+    /* 0x00460935 gates both line calls on the terrain's public flag. */
+    if (audio_court_has_crowd()) {
+        if (g_ball_let_flag) pal_audio_play_sfx_id(3, 1.0f);
+        else if (g_ball_fault_flag || g_ball_out_flag) pal_audio_play_sfx_id(5, 1.0f);
     }
-
+    audio_point_applause(ball_point_winner_flag(), player_models_point_hits());
     if (score_award_point(winner_team)) {
         player_models_point_end(winner_team);
         g_match_points_played++;
@@ -783,17 +797,7 @@ void match_update_and_render_frame(void)
 
     /* Update camera & HUD clock */
     if (g_camera_state) {
-        camera_select_next();
-        g_cam_pos_x = g_camera_state->cur_x;
-        g_cam_pos_y = g_camera_state->cur_y;
-        g_cam_pos_z = g_camera_state->cur_z;
-        g_cam_rot_x = g_camera_state->cur_rot_x;
-        g_cam_rot_y = g_camera_state->cur_rot_y;
-        if (g_lens_x != g_camera_state->cur_lens_x || g_lens_y != g_camera_state->cur_lens_y) {
-            g_lens_x = g_camera_state->cur_lens_x;
-            g_lens_y = g_camera_state->cur_lens_y;
-            gfx_build_invz_luts();
-        }
+        update_court_camera();
     } else if (g_player_list_head && g_player_list_head->entity) {
         camera_update_transform(g_player_list_head->entity);
     }

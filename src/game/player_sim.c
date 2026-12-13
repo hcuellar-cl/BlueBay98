@@ -445,6 +445,7 @@ void sim_rally_movement_dispatch(PlayerListNode *node)
  * Helper: Build Exact Serve Toss Ballistics via ball_compute_trajectory_asm
  * (VA: 0x004301f6 L140-238: g_ball_acc_y = -1250, shifted by kf_a)
  * ========================================================================= */
+static int s_serve_release;
 static BallTrajPoint s_serve_toss_traj[128];
 static int16_t       s_serve_toss_len    = 0;
 static int16_t       s_serve_toss_impact = 18;
@@ -500,6 +501,7 @@ static void build_serve_toss_trajectory(const PlayerEntity *p)
     /* Sample 30 Hz frames: 0..kf_a-1 hand carry (ball held), kf_a..impact airborne toss */
     s_serve_toss_impact = (int16_t)impact;
     s_serve_toss_len    = (int16_t)(impact + 1);
+    s_serve_release = kf_a;
     for (int f = 0; f <= impact && f < 128; ++f) {
         if (f < kf_a) {
             s_serve_toss_traj[f].x = (int16_t)(p->pos_x + sign * 70 * f / (kf_a > 0 ? kf_a : 1));
@@ -609,6 +611,7 @@ void sim_serve_toss_and_hit(PlayerListNode *node)
             if (idx >= s_serve_toss_len) idx = s_serve_toss_len - 1;
             ball = s_serve_toss_traj[idx];
         }
+        g_ball_hidden_flag = p->serve_timer < s_serve_release;
         g_ball_pos_x = ball.x;
         g_ball_pos_y = ball.y;
         g_ball_pos_z = ball.z;

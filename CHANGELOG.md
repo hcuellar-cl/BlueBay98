@@ -6,6 +6,13 @@ Addresses such as `0x004061e8` refer to the 1998 Full CD 3dfx executable.
 
 ## [Unreleased]
 
+### Match fidelity
+
+- Hide the ball and its shadow until serve release and keep the bounce aid visible.
+- Add optional Fine lateral aim to the F10 panel and preserve the original short-press boost by default.
+- Use court-specific applause and line calls. Keep Gymnasium, Skytower and Bluebay quiet. Apply the selected playing surface on direct match entry.
+- Restore saved cameras beyond the first and allow temporary F5 camera changes in replay.
+
 ### Added
 - The project is published as BlueBay98 under the GPL-3.0.
 - README cover, a WebP screenshot gallery of the menus, courts, players, season pages and options (`docs/screenshots/`), and a three-minute WebM video tour (`docs/media/`). The clean-tree gate allows WebM files up to 10 MB in `docs/media/` and accepts RIFF WebP images, rejecting only WAVE audio.

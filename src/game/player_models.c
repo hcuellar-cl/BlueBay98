@@ -915,6 +915,11 @@ void player_models_point_end(int16_t winner_team)
     }
 }
 
+int player_models_point_hits(void)
+{
+    return s_point_hits;
+}
+
 static void count_point_hits(void)
 {
     if (g_is_serve_phase) {

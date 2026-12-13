@@ -711,7 +711,8 @@ void camera_begin_court_view(int demo)
     g_camera_state = &s_court_view;
     /* Matches open on the last chosen view; the demo always uses the broadcast view. */
     if (!demo && g_camera_preset > 0 && g_camera_preset < camera_view_count()) {
-        for (int i = 0; i < g_camera_preset; ++i) camera_cycle_court_view();
+        const int requested = g_camera_preset; /* Cycling also updates the saved index. */
+        for (int i = 0; i < requested; ++i) camera_cycle_court_view();
     }
 }
 

@@ -87,12 +87,14 @@ open -n build-release/BlueBay98.app --args /path/to/rg98 /path/to/cd_audio
 | F2 | Mute |
 | F3 | Match HUD: full, compact or hidden |
 | F4 | Instant replay |
-| F5 | Next camera (kept for the next match) |
+| F5 | Next camera without pausing. Replay changes stay in replay. |
 | F6 | 4:3 or the window's own shape, up to 21:9 |
 | F7 | MSAA 1× or 4× |
 | F8, F9 | Scoreboard and score display |
-| F10 | Keyboard bindings (in menus) |
+| F10 | Open keyboard bindings in menus. Press F1 there to toggle Original / Fine lateral aim. |
 | F11, Cmd+F | Fullscreen |
+
+Original aim boosts short directional presses. Fine aim removes that lateral boost for human players on keyboard and gamepad. It preserves shot power, depth and long holds. The setting persists across launches. On Mac keyboards with media keys, use Fn with the function key.
 
 The original keypad bindings from the CD's `CONTROLS.DAT` remain available.
 

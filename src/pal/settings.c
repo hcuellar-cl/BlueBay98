@@ -34,6 +34,7 @@ static const SettingsField fields[] = {
     FIELD(sets_to_win, 1, 3),
     FIELD(rebound_aid, 0, 1),
     FIELD(camera_preset, 0, 64),
+    FIELD(fine_aim, 0, 1),
 };
 #undef FIELD
 

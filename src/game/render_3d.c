@@ -493,11 +493,10 @@ void render_submit_preview_ball(void)
     static SpriteFrameNode frame = { .is_16bit = 1, .pixels = pixels };
     static SpriteEntity3D sprite = { .cur_frame = &frame, .name = "preview-ball" };
     static SpriteEntity3D shadow = { .name = "ball-shadow" };
-    if (g_ball_hidden_flag) return;
 
     /* Full CD billboards from balle16m.bnk / ombre16m.bnk; the shadow sits at y = 2
      * (sprite3d_shadow_update 0x0046af27) and is drawn behind the ball. */
-    if (g_sprite_bank_shadow && g_sprite_bank_shadow->first_sprite) {
+    if (!g_ball_hidden_flag && g_sprite_bank_shadow && g_sprite_bank_shadow->first_sprite) {
         submit_bank_billboard(&shadow, g_sprite_bank_shadow->first_sprite, g_ball_pos_x, 2,
                               g_ball_pos_z, 26, 3, 24, 16);
     }
@@ -512,6 +511,7 @@ void render_submit_preview_ball(void)
         submit_bank_billboard(&marker, cell, g_aim_reticle_x, 2, g_aim_reticle_z,
                               cell->width * 9 / 8, 4, 32, 24);
     }
+    if (g_ball_hidden_flag) return;
     if (g_sprite_bank_ball && g_sprite_bank_ball->first_sprite) {
         submit_bank_billboard(&sprite, g_sprite_bank_ball->first_sprite, g_ball_pos_x, g_ball_pos_y,
                               g_ball_pos_z, 18, MIN_DIAMETER, 16, 0);

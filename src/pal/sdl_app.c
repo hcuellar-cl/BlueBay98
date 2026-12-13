@@ -110,6 +110,7 @@ static void capture_settings(SDL_Window *window, const SDLPreviewInput *input,
     settings->msaa = input->msaa;
     settings->muted = g_audio_muted;
     settings->hud_mode = g_hud_mode;
+    settings->fine_aim = g_fine_aim;
     settings->camera_preset = g_camera_preset;
     settings->master_volume = g_audio_master_vol;
     settings->music_volume = g_audio_music_vol;
@@ -399,6 +400,7 @@ int main(int argc, char **argv)
     g_sets_to_win = (int16_t)settings.sets_to_win;
     g_menu_rebound_aid = settings.rebound_aid;
     g_hud_mode = settings.hud_mode;
+    g_fine_aim = settings.fine_aim;
     g_camera_preset = settings.camera_preset;
 
     rg_native_audio_configure(argc == 3 ? argv[2] : NULL, RG_AUDIO_DEVICE);

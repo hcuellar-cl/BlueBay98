@@ -28,7 +28,7 @@ static int exercise_settings(const char *root)
     const PreviewSettings saved = {
         .window_width = 1024, .window_height = 768, .fullscreen = 1, .widescreen = 1,
         .msaa = 1, .muted = 1, .hud_mode = 2, .master_volume = 0, .music_volume = 1, .sfx_volume = 32, .umpire_volume = 100, .crowd_volume = 22,
-        .gender = 1, .camera = 2, .difficulty = 1, .sets_to_win = 3, .rebound_aid = 0, .camera_preset = 4,
+        .gender = 1, .camera = 2, .difficulty = 1, .sets_to_win = 3, .rebound_aid = 0, .camera_preset = 4, .fine_aim = 1,
     };
     CHECK(preview_settings_save(root, &saved));
     preview_settings_load(root, &readback);

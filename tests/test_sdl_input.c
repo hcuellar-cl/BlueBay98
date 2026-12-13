@@ -144,6 +144,8 @@ static int exercise_bindings(const char *root)
     controls_init_defaults();
     CHECK(!press(&panel, SDL_SCANCODE_F10, root, false));
     CHECK(press(&panel, SDL_SCANCODE_F10, root, true) && panel.open);
+    CHECK(press(&panel, SDL_SCANCODE_F1, root, true) && g_fine_aim);
+    CHECK(press(&panel, SDL_SCANCODE_F1, root, true) && !g_fine_aim);
     CHECK(press(&panel, SDL_SCANCODE_RETURN, root, true) && panel.capturing);
     CHECK(press(&panel, SDL_SCANCODE_ESCAPE, root, true) && !panel.capturing);
     CHECK(press(&panel, SDL_SCANCODE_RETURN, root, true) && panel.capturing);

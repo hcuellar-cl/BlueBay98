@@ -5,7 +5,7 @@
 //   down KEY       hold a key            up KEY       release a key
 //   tap KEY MS     press and release     wait SEC     sleep
 //   shot PATH      capture the window to PNG
-// Keys: left right up down space shift escape return backspace tab f2 f3 f4 f6 f7 f10 f11 and the letters a-z
+// Keys: left right up down space shift escape return backspace tab f1 f2 f3 f4 f5 f6 f7 f10 f11 and the letters a-z
 // Requires Accessibility permission for the calling terminal.
 import AppKit
 import CoreGraphics
@@ -32,7 +32,7 @@ func pause(_ s: Double) { usleep(useconds_t(s * 1_000_000)) }
 
 let keys: [String: CGKeyCode] = ["left": 123, "right": 124, "down": 125, "up": 126, "space": 49,
                                  "shift": 56, "escape": 53, "return": 36, "tab": 48,
-                                 "f2": 120, "f3": 99, "f4": 118, "f6": 97, "f7": 98, "f10": 109, "f11": 103,
+                                 "f1": 122, "f5": 96, "f2": 120, "f3": 99, "f4": 118, "f6": 97, "f7": 98, "f10": 109, "f11": 103,
                                  "backspace": 51, "a": 0, "s": 1, "d": 2, "f": 3, "h": 4, "g": 5, "z": 6,
                                  "x": 7, "c": 8, "v": 9, "b": 11, "q": 12, "w": 13, "e": 14, "r": 15,
                                  "y": 16, "t": 17, "o": 31, "u": 32, "i": 34, "p": 35, "l": 37, "j": 38,

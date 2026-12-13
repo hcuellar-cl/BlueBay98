@@ -13,6 +13,8 @@
 #include <math.h>
 #include <stdlib.h>
 
+int g_fine_aim;
+
 #define RG_PI_F64 3.14159265358979323846
 
 /* =========================================================================
@@ -560,8 +562,11 @@ void ai_update_controller(PlayerListNode *node)
             } else {
                 p->cnt_down = (int32_t)(int16_t)((float)p->cnt_down * scale);
             }
-            p->cnt_left  = (int32_t)(int16_t)((float)p->cnt_left * scale);
-            p->cnt_right = (int32_t)(int16_t)((float)p->cnt_right * scale);
+            /* Fine aim removes only the short-preparation lateral boost. */
+            if (!(g_fine_aim && p->is_human && !p->is_ai_ctrl && scale > 1.0f)) {
+                p->cnt_left = (int32_t)(int16_t)((float)p->cnt_left * scale);
+                p->cnt_right = (int32_t)(int16_t)((float)p->cnt_right * scale);
+            }
             p->a_hold    = (int32_t)(int16_t)((float)p->a_hold * scale);
             p->a_rel     = (int32_t)(int16_t)((float)p->a_rel * scale);
             p->b_hold    = (int32_t)(int16_t)((float)p->b_hold * scale);

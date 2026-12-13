@@ -194,6 +194,7 @@ extern int16_t       g_player_device[4];                           /* VA: 0x00b4
 extern int16_t       g_joystick_count;
 /* Native: match HUD 0 = full, 1 = compact, 2 = hidden; camera view chosen with F5 (0 = broadcast). */
 extern int32_t       g_hud_mode;
+extern int g_fine_aim;
 extern int32_t       g_camera_preset;                             /* VA: 0x00a07690 (word of 0x00a0768e) */
 extern uint8_t       g_dinput_keys[256];                           /* VA: 0x00a08820 */
 extern uint8_t g_dinput_pressed[256];
