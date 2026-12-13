@@ -96,6 +96,11 @@ open -n build-release/BlueBay98.app --args /path/to/rg98 /path/to/cd_audio
 
 The original keypad bindings from the CD's `CONTROLS.DAT` remain available.
 
+## References
+
+- [MobyGames: The French Open 1998](https://www.mobygames.com/game/21636/the-french-open-1998/)
+- [Abandonware France: game record (id 3025)](https://www.abandonware-france.org/ltf_abandon/ltf_jeu.php?id=3025)
+
 ## Repository layout
 
 ```text
