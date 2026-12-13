@@ -23,7 +23,7 @@ func findWindow() -> Window? {
     for w in list where (w[kCGWindowOwnerPID as String] as? pid_t) == pid {
         guard let b = w[kCGWindowBounds as String] as? [String: CGFloat],
               let id = w[kCGWindowNumber as String] as? CGWindowID,
-              (b["Width"] ?? 0) >= 320 else { continue }
+              (b["Width"] ?? 0) >= 320, (b["Height"] ?? 0) >= 240 else { continue }
         return Window(id: id, bounds: CGRect(x: b["X"]!, y: b["Y"]!, width: b["Width"]!, height: b["Height"]!))
     }
     return nil
@@ -66,10 +66,15 @@ while i < args.count {
     case "click":
         let x = CGFloat(Double(next())!), y = CGFloat(Double(next())!)
         guard let w = findWindow() else { print("window lost"); exit(1) }
-        // The content keeps the 640x480 logical aspect; the title bar sits above it.
-        let scale = w.bounds.width / 640
-        let title = w.bounds.height - 480 * scale
-        let p = CGPoint(x: w.bounds.minX + x * scale, y: w.bounds.minY + title + y * scale)
+        // Menus keep the 640x480 logical aspect, centred with side or top bars in other
+        // window shapes. A fullscreen window covers its screen and has no title bar.
+        let fullscreen = NSScreen.screens.contains { $0.frame.size == w.bounds.size }
+        let title: CGFloat = fullscreen ? 0 : 32
+        let contentW = w.bounds.width, contentH = w.bounds.height - title
+        let scale = min(contentW / 640, contentH / 480)
+        let left = (contentW - 640 * scale) / 2, top = (contentH - 480 * scale) / 2
+        let p = CGPoint(x: w.bounds.minX + left + x * scale,
+                        y: w.bounds.minY + title + top + y * scale)
         for t in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] {
             CGEvent(mouseEventSource: nil, mouseType: t, mouseCursorPosition: p, mouseButton: .left)?
                 .post(tap: .cghidEventTap)

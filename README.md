@@ -1,10 +1,12 @@
 # BlueBay98
 
+![BlueBay98 running the Bluebay beach court in a 16:9 window](docs/screenshots/cover_bluebay.jpg)
+
 BlueBay98 is an open-source reimplementation of the engine of a 1998 Windows tennis game, published in France as *Roland Garros 98* and elsewhere as *The French Open 1998* (Runn Software / Microfolie's / Carapace). It runs natively on Apple Silicon Macs: no Wine, no emulator, no original executable.
 
 The game rules, ball physics, AI, camera, menus and season come from a function-by-function C reconstruction of the 1998 executable. The window, renderer, input and audio layers are new, written against SDL3, Metal and miniaudio.
 
-> **You need your own copy of the original game.** This repository has no game data: no images, models, animations, sounds, music, menus, text or executables. BlueBay98 reads the files from an installed copy of the 1998 CD that you provide.
+> **You need your own copy of the original game.** This repository has no game data: no images, models, animations, sounds, music, menus, text or executables. BlueBay98 reads the files from an installed copy of the 1998 CD that you provide. The screenshots below show BlueBay98 running with that data.
 
 BlueBay98 is not affiliated with, endorsed by or connected to the original developers or publishers, the Fédération Française de Tennis or the Roland-Garros tournament. All trademarks belong to their owners.
 
@@ -15,6 +17,19 @@ The game can be played from start to finish: exhibition matches, the demo, and a
 - **Tests.** Automated tests cover the asset corpus, physics, AI, menus, season, rendering order, audio mixing, input and the app bundle. A 2,400-tick seeded demo trace is byte-identical between the Release and sanitized Debug builds.
 - **x86 comparison.** The ballistic integrator, Magnus shot solver, control curves, input normalizer, aiming reticle, hit volume and camera formulas were run against the original x86 routines under Unicorn and match bit for bit.
 - **Still open.** Remaining work and verification gaps are listed in [CHANGELOG.md](CHANGELOG.md) and [docs/verification.md](docs/verification.md).
+
+## Screenshots
+
+Captured from the signed ARM64 build on macOS with the 1998 CD data. The match views use 4× MSAA; the cover uses the 16:9 match view.
+
+| | | |
+| :---: | :---: | :---: |
+| ![Main menu](docs/screenshots/main_menu.jpg)<br>Main menu | ![Exhibition setup](docs/screenshots/exhibition_setup.jpg)<br>Exhibition setup | ![Court selection on Bluebay](docs/screenshots/court_select_bluebay.jpg)<br>Court selection |
+| ![Men's player selection](docs/screenshots/players_men.jpg)<br>Players: men | ![Women's player selection](docs/screenshots/players_women.jpg)<br>Players: women | ![Pause menu](docs/screenshots/pause_menu.jpg)<br>Pause menu |
+| ![Serve on the Bluebay beach court](docs/screenshots/match_bluebay.jpg)<br>Bluebay (beach court) | ![Women's match at Roland-Garros](docs/screenshots/match_roland_garros_women.jpg)<br>Roland-Garros (clay) | ![Match on the England grass court](docs/screenshots/match_england_grass.jpg)<br>England (grass) |
+| ![Season calendar](docs/screenshots/season_calendar.jpg)<br>Season calendar | ![Tournament prizes](docs/screenshots/season_prizes.jpg)<br>Tournament prizes | ![Next round](docs/screenshots/season_round.jpg)<br>Next round |
+| ![50-player rankings](docs/screenshots/season_rankings.jpg)<br>Rankings | ![Options](docs/screenshots/options.jpg)<br>Options | ![Display presets](docs/screenshots/options_display.jpg)<br>Display |
+| ![Sound levels](docs/screenshots/options_sound.jpg)<br>Sound | ![Controls](docs/screenshots/options_controls.jpg)<br>Controls | ![Credits](docs/screenshots/credits.jpg)<br>Credits |
 
 ## What is new compared with the 1998 game
 
