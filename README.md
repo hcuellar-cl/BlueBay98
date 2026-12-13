@@ -1,6 +1,8 @@
 # BlueBay98
 
-![BlueBay98 running the Bluebay beach court in a 16:9 window](docs/screenshots/cover_bluebay.jpg)
+[![BlueBay98 running the Bluebay beach court in a 16:9 window](docs/screenshots/cover_bluebay.webp)](docs/media/bluebay98_tour.webm)
+
+▶ **[Watch the three-minute tour](docs/media/bluebay98_tour.webm)** (WebM, 720p, no sound): menus, options, the Bluebay, Roland-Garros and England courts, men's and women's players, the pause page and a new season.
 
 BlueBay98 is an open-source reimplementation of the engine of a 1998 Windows tennis game, published in France as *Roland Garros 98* and elsewhere as *The French Open 1998* (Runn Software / Microfolie's / Carapace). It runs natively on Apple Silicon Macs: no Wine, no emulator, no original executable.
 
@@ -24,12 +26,12 @@ Captured from the signed ARM64 build on macOS with the 1998 CD data. The match v
 
 | | | |
 | :---: | :---: | :---: |
-| ![Main menu](docs/screenshots/main_menu.jpg)<br>Main menu | ![Exhibition setup](docs/screenshots/exhibition_setup.jpg)<br>Exhibition setup | ![Court selection on Bluebay](docs/screenshots/court_select_bluebay.jpg)<br>Court selection |
-| ![Men's player selection](docs/screenshots/players_men.jpg)<br>Players: men | ![Women's player selection](docs/screenshots/players_women.jpg)<br>Players: women | ![Pause menu](docs/screenshots/pause_menu.jpg)<br>Pause menu |
-| ![Serve on the Bluebay beach court](docs/screenshots/match_bluebay.jpg)<br>Bluebay (beach court) | ![Women's match at Roland-Garros](docs/screenshots/match_roland_garros_women.jpg)<br>Roland-Garros (clay) | ![Match on the England grass court](docs/screenshots/match_england_grass.jpg)<br>England (grass) |
-| ![Season calendar](docs/screenshots/season_calendar.jpg)<br>Season calendar | ![Tournament prizes](docs/screenshots/season_prizes.jpg)<br>Tournament prizes | ![Next round](docs/screenshots/season_round.jpg)<br>Next round |
-| ![50-player rankings](docs/screenshots/season_rankings.jpg)<br>Rankings | ![Options](docs/screenshots/options.jpg)<br>Options | ![Display presets](docs/screenshots/options_display.jpg)<br>Display |
-| ![Sound levels](docs/screenshots/options_sound.jpg)<br>Sound | ![Controls](docs/screenshots/options_controls.jpg)<br>Controls | ![Credits](docs/screenshots/credits.jpg)<br>Credits |
+| ![Main menu](docs/screenshots/main_menu.webp)<br>Main menu | ![Exhibition setup](docs/screenshots/exhibition_setup.webp)<br>Exhibition setup | ![Court selection on Bluebay](docs/screenshots/court_select_bluebay.webp)<br>Court selection |
+| ![Men's player selection](docs/screenshots/players_men.webp)<br>Players: men | ![Women's player selection](docs/screenshots/players_women.webp)<br>Players: women | ![Pause menu](docs/screenshots/pause_menu.webp)<br>Pause menu |
+| ![Serve on the Bluebay beach court](docs/screenshots/match_bluebay.webp)<br>Bluebay (beach court) | ![Women's match at Roland-Garros](docs/screenshots/match_roland_garros_women.webp)<br>Roland-Garros (clay) | ![Match on the England grass court](docs/screenshots/match_england_grass.webp)<br>England (grass) |
+| ![Season calendar](docs/screenshots/season_calendar.webp)<br>Season calendar | ![Tournament prizes](docs/screenshots/season_prizes.webp)<br>Tournament prizes | ![Next round](docs/screenshots/season_round.webp)<br>Next round |
+| ![50-player rankings](docs/screenshots/season_rankings.webp)<br>Rankings | ![Options](docs/screenshots/options.webp)<br>Options | ![Display presets](docs/screenshots/options_display.webp)<br>Display |
+| ![Sound levels](docs/screenshots/options_sound.webp)<br>Sound | ![Controls](docs/screenshots/options_controls.webp)<br>Controls | ![Credits](docs/screenshots/credits.webp)<br>Credits |
 
 ## What is new compared with the 1998 game
 

@@ -35,12 +35,18 @@ for f in $files; do
         *.dat) fail "$f" "original .DAT data file"; continue ;;
     esac
     size=$(wc -c < "$f" | tr -d ' ')
-    if [ "$size" -gt 1048576 ]; then
-        fail "$f" "larger than 1 MB ($size bytes)"
+    limit=1048576
+    # The README video tour is the only file allowed to exceed 1 MB.
+    case "$f" in docs/media/*.webm) limit=10485760 ;; esac
+    if [ "$size" -gt "$limit" ]; then
+        fail "$f" "larger than $((limit / 1048576)) MB ($size bytes)"
     fi
     magic=$(head -c 4 "$f" | od -An -tx1 | tr -d ' \n')
     case "$magic" in
-        52494646*) fail "$f" "RIFF/WAV data" ;;
+        52494646*)
+            # RIFF also wraps WebP images; reject only WAVE audio.
+            form=$(head -c 12 "$f" | tail -c 4)
+            if [ "$form" = "WAVE" ]; then fail "$f" "RIFF/WAV data"; fi ;;
         4d5a*) fail "$f" "DOS/PE executable" ;;
         534d4b*) fail "$f" "Smacker video" ;;
         0a0001*|0a0201*|0a0301*|0a0401*|0a0501*) fail "$f" "PCX image" ;;

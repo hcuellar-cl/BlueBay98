@@ -8,7 +8,7 @@ Addresses such as `0x004061e8` refer to the 1998 Full CD 3dfx executable.
 
 ### Added
 - The project is published as BlueBay98 under the GPL-3.0.
-- README cover and a screenshot gallery of the menus, courts, players, season pages and options (`docs/screenshots/`).
+- README cover, a WebP screenshot gallery of the menus, courts, players, season pages and options (`docs/screenshots/`), and a three-minute WebM video tour (`docs/media/`). The clean-tree gate allows WebM files up to 10 MB in `docs/media/` and accepts RIFF WebP images, rejecting only WAVE audio.
 - `tools/desktop_driver.swift` maps clicks through the centred 640×480 menu area in non-4:3 and fullscreen windows, and ignores the fullscreen title-strip window.
 - The app bundle is now named `BlueBay98.app`, and preferences move to `~/Library/Application Support/BlueBay98/`. Settings, key bindings and saves from earlier preview builds are copied over on the first launch.
 - `CMakePresets.json` provides `release` and `debug-asan` presets.
