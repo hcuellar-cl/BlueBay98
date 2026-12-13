@@ -36,8 +36,8 @@ for f in $files; do
     esac
     size=$(wc -c < "$f" | tr -d ' ')
     limit=1048576
-    # The README video tour is the only file allowed to exceed 1 MB.
-    case "$f" in docs/media/*.webm) limit=10485760 ;; esac
+    # The README demo video is the only file allowed to exceed 1 MB.
+    case "$f" in docs/media/*.mp4|docs/media/*.webm) limit=10485760 ;; esac
     if [ "$size" -gt "$limit" ]; then
         fail "$f" "larger than $((limit / 1048576)) MB ($size bytes)"
     fi
