@@ -1281,6 +1281,30 @@ static void check_match_setup(DemoFrame *frame, SDLPreviewUI *ui, SDL_Renderer *
     if (preview_capture && *preview_capture) CHECK(SDL_SaveBMP(menu, preview_capture));
     SDL_DestroySurface(page_only);
     SDL_DestroySurface(menu);
+    /* Browsing the list reloads the skin pages for each profile. Before the first match no court
+     * page 0 exists, so start from fresh materials. A mode 7 primitive that starts a list keeps
+     * the texture bound last (Glide state), so every profile draws in Metal. */
+    sdl_materials_destroy(&frame->scene);
+    CHECK(sdl_materials_init(&frame->scene));
+    menu_preview_release();
+    for (int index = 0; index < g_player_roster_count; ++index) {
+        g_menu_selected_player_idx = index;
+        for (int tick = 0; tick < 2; ++tick) {
+            pal_video_set_scene_visitor(sdl_scene_draw, &frame->scene);
+            sdl_material_begin_list(&frame->scene);
+            CHECK(menu_preview_render() == 1);
+            CHECK(sdl_material_end_list(&frame->scene) && !frame->scene.failed);
+            pal_video_set_scene_visitor(NULL, NULL);
+        }
+    }
+    g_menu_selected_player_idx = 1;
+    pal_video_set_scene_visitor(draw_demo, frame);
+    for (int tick = 0; tick < 9; ++tick) {
+        frame->draw_count = frame->triangles = frame->net = frame->players = 0;
+        CHECK(menu_preview_render() == 1);
+    }
+    pal_video_set_scene_visitor(NULL, NULL);
+    CHECK(g_scene3d_head && g_scene3d_head->z == 1000);
     CHECK(strcmp(player_roster_get(1)->last_name, "Rabing") == 0);
     CHECK(SDL_RenderClear(renderer));
     sdl_preview_ui_draw(ui, renderer, false);

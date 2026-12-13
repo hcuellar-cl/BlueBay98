@@ -32,6 +32,7 @@ Addresses such as `0x004061e8` refer to the 1998 Full CD 3dfx executable.
 - **Stick dead zone.** Lowered to 20 %.
 
 ### Fixed
+- **Choix Joueur.** Browsing the player list before the first match no longer quits the app with "No base texture page for material 7". A mode 7 primitive that starts a draw list now reuses the texture address bound last, as Glide's texture source persists between frames, and a Metal test draws all 58 profiles from fresh materials.
 - **BUG-17:** the Ok button of the save-slot page had no handler; it now returns to the pause page.
 
 ## [0.9.0] - 2026-12-12

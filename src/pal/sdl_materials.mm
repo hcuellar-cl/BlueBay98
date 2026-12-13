@@ -29,6 +29,9 @@ static_assert(sizeof(MaterialVertex) == 32 && alignof(MaterialVertex) == 16, "Me
     NSMutableDictionary<NSNumber *, id<MTLTexture>> *pages;
     NSMutableDictionary<NSNumber *, id<MTLRenderPipelineState>> *pipelines;
     id<MTLTexture> lastPage;
+    /* Glide keeps the bound texture address between frames; mode 7 at a list start reuses it. */
+    uint32_t lastAddr;
+    bool hasLastAddr;
     id<MTLCommandQueue> sampleQueue;
     id<MTLCommandBuffer> sampleBuffer;
     id<MTLRenderCommandEncoder> sampleEncoder;
@@ -372,14 +375,23 @@ bool sdl_material_draw(SDLScene *scene, const ZBucketPrimitive *p)
         const uint16_t uv[] = { p->uv0, p->uv1, p->uv2 };
         const uint16_t shade[] = { p->shade0, p->shade1, p->shade2 };
         id<MTLTexture> page = m->lastPage;
-        /* Mode 7 keeps the previous primitive's page; at the start of a list it has none, so it
-         * resolves its own tex_base like the textured modes. */
+        /* Mode 7 keeps the previous primitive's page. At the start of a list it has none, so it
+         * resolves its own tex_base like the textured modes; when that page does not exist (its
+         * selector is not a page index), it uses the address bound last, as Glide's texture
+         * source persists between frames. */
         if (!flat && (mode != 7 || !page)) {
             uint32_t addr = p->tex_base & 0xffff0000u;
             for (unsigned bits = selector; bits; bits >>= 1) addr += 0x20000;
             const bool crowd = mode == 6 && selector == 8;
             if (crowd && scene->crowd_phase >= 256) addr += 0x20000;
-            page = m->pages[@(addr)] ?: m->pages[@0];
+            page = m->pages[@(addr)];
+            if (page) {
+                m->lastAddr = addr;
+                m->hasLastAddr = true;
+            } else if (mode == 7 && m->hasLastAddr) {
+                page = m->pages[@(m->lastAddr)];
+            }
+            if (!page) page = m->pages[@0];
             const unsigned offset = crowd && (scene->crowd_phase & 255) == 102 ? 102 : 0;
             for (int i = 0; i < 3; ++i) {
                 m->lastUV[i] = { (uv[i] & 255) / 256.f,
@@ -388,7 +400,9 @@ bool sdl_material_draw(SDLScene *scene, const ZBucketPrimitive *p)
             m->lastPage = page;
         }
         if (!page) page = m->pages[@0];
-        if (!flat && !page) return SDL_SetError("No base texture page for material %u", mode);
+        /* A mode 7 primitive with no texture bound yet has nothing to draw. */
+        if (!flat && !page && mode == 7) return true;
+        if (!flat && !page) return SDL_SetError("No base texture page for material %u (tex_base 0x%08x, selector 0x%02x)", mode, (unsigned)p->tex_base, selector);
         const int x[] = { p->x0, p->x1, p->x2 };
         const int y[] = { p->y0, p->y1, p->y2 };
         int width, height;
