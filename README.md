@@ -2,7 +2,7 @@
 
 [![BlueBay98 running the Bluebay beach court in a 16:9 window](docs/screenshots/cover_bluebay.webp)](docs/media/bluebay98_demo.mp4)
 
-▶ **[Watch the 30-second demo](docs/media/bluebay98_demo.mp4)** (MP4, 960×750, with sound): main menu and an AI-vs-AI Demo match on the Roland-Garros court.
+▶ **[Watch the 30-second demo](docs/media/bluebay98_demo.mp4)** (MP4, 960×750, with sound): main menu and an AI-vs-AI Demo match on the Roland-Garros court. Also on [YouTube in 4K](https://www.youtube.com/watch?v=rFW9o3ofCDM).
 
 BlueBay98 is an open-source reimplementation of the engine of a 1998 Windows tennis game, published in France as *Roland Garros 98* and elsewhere as *The French Open 1998* (Runn Software / Microfolie's / Carapace). It runs natively on Apple Silicon Macs: no Wine, no emulator, no original executable.
 
