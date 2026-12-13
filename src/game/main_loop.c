@@ -43,6 +43,8 @@ int rg_app_init(const char *data_dir)
 
     /* Load core game configuration tables from external CD directory */
     (void)controls_load_dat("CONTROLS.DAT");
+    controls_apply_native_defaults();
+    if (g_player_device[0] == 0) g_player_device[0] = 2; /* RIP defaults to joystick 1. */
     (void)asset_load_divers_dat("DIVERS.DAT", &g_divers_cfg);
     (void)asset_load_levelsia_dat("LEVELSIA.DAT", &g_levels_ia_cfg);
     (void)asset_load_interf_dat("INTERF.DAT", &g_interf_cfg);

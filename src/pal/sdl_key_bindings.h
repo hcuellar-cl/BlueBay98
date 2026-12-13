@@ -11,6 +11,5 @@ typedef struct {
 
 bool sdl_key_bindings_event(SDLKeyBindings *panel, const SDL_Event *event,
                             const char *root, bool in_menu);
-void sdl_key_bindings_draw(const SDLKeyBindings *panel, SDL_Renderer *renderer);
 
 #endif

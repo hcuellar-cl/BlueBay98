@@ -142,6 +142,26 @@ static int exercise_bindings(const char *root)
 {
     SDLKeyBindings panel = {0};
     controls_init_defaults();
+    controls_apply_native_defaults();
+    ControlDevice *kbd = &g_control_devices[2];
+    CHECK(kbd->kbd_btn1.scancode == 0x39 && kbd->kbd_btn2.scancode == 0x1d);
+    CHECK(kbd->kbd_up.scancode == 0xc8 && kbd->kbd_down.scancode == 0xd0);
+    CHECK(kbd->kbd_left.scancode == 0xcb && kbd->kbd_right.scancode == 0xcd);
+    kbd->kbd_down.scancode = 0x4c;
+    strcpy(kbd->kbd_down.label, "5");
+    kbd->kbd_left.scancode = 0x4b;
+    strcpy(kbd->kbd_left.label, "Keypad_4");
+    controls_apply_native_defaults();
+    CHECK(kbd->kbd_down.scancode == 0xd0 && kbd->kbd_left.scancode == 0x4b);
+    PlayerEntity human = { .is_human = 1, .input_device = 2 };
+    g_dinput_keys[sdl_preview_input_scancode(SDL_SCANCODE_LCTRL)] = 0x80;
+    player_poll_human_input(&human);
+    CHECK(human.btn_b_state == 2 && !human.btn_a_state);
+    g_dinput_keys[0x1d] = 0;
+    g_dinput_keys[sdl_preview_input_scancode(SDL_SCANCODE_SPACE)] = 0x80;
+    player_poll_human_input(&human);
+    CHECK(human.btn_a_state == 1 && !human.btn_b_state);
+    g_dinput_keys[0x39] = 0;
     CHECK(!press(&panel, SDL_SCANCODE_F10, root, false));
     CHECK(press(&panel, SDL_SCANCODE_F10, root, true) && panel.open);
     CHECK(press(&panel, SDL_SCANCODE_F1, root, true) && g_fine_aim);
@@ -156,6 +176,7 @@ static int exercise_bindings(const char *root)
     snprintf(path, sizeof(path), "%s/CONTROLS.DAT", root);
     controls_init_defaults();
     CHECK(controls_load_dat(path) == 0);
+    controls_apply_native_defaults();
     CHECK(g_control_devices[2].kbd_up.scancode == 0x11);
     CHECK(strcmp(g_control_devices[2].kbd_up.label, "W") == 0);
     CHECK(g_control_devices[2].kbd_down.scancode == 0xd0);

@@ -36,6 +36,8 @@ int  controls_load_dat(const char *path);                          /* VA: 0x0042
 ControlKeyBind *controls_keyboard_binding(ControlDevice *device, unsigned action);
 int  controls_save_dat(const char *path);                          /* VA: 0x004275d6 */
 void controls_init_defaults(void);
+void controls_apply_native_defaults(void);
+void menu_refresh_key_labels(void);
 
 /* =========================================================================
  * Asset Loaders: .PCX (src/game/assets_pcx.c)

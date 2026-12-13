@@ -3,10 +3,7 @@
 #include "rg_funcs.h"
 #include "rg_globals.h"
 #include "rg_pal.h"
-#include <ctype.h>
 #include <string.h>
-
-enum { ACTION_COUNT = 6 };
 
 static void save_binding(SDLKeyBindings *panel, SDL_Scancode key, const char *root)
 {
@@ -23,14 +20,7 @@ static void save_binding(SDLKeyBindings *panel, SDL_Scancode key, const char *ro
 
     ControlDevice *device = &g_control_devices[panel->keyboard + 2];
     const ControlDevice previous = *device;
-    if (!device->enabled && panel->keyboard == 0) {
-        static const int fallback[] = { 0xc8, 0xd0, 0xcb, 0xcd, 0x39, 0x2a };
-        for (unsigned i = 0; i < ACTION_COUNT; ++i) {
-            ControlKeyBind *bind = controls_keyboard_binding(device, i);
-            bind->scancode = (int16_t)fallback[i];
-            pal_input_key_label(fallback[i], bind->label, sizeof(bind->label));
-        }
-    }
+    if (!device->enabled && panel->keyboard == 0) controls_apply_native_defaults();
     ControlKeyBind *bind = controls_keyboard_binding(device, panel->action);
     bind->scancode = (int16_t)code;
     pal_input_key_label(code, bind->label, sizeof(bind->label));
@@ -41,6 +31,7 @@ static void save_binding(SDLKeyBindings *panel, SDL_Scancode key, const char *ro
         return;
     }
     panel->capturing = false;
+    menu_refresh_key_labels();
     panel->status = "Binding saved";
 }
 
@@ -50,6 +41,7 @@ bool sdl_key_bindings_event(SDLKeyBindings *panel, const SDL_Event *event,
     if (event->type != SDL_EVENT_KEY_DOWN) return false;
     const SDL_Scancode key = event->key.scancode;
     if (!panel->open && (!in_menu || key != SDL_SCANCODE_F10)) return false;
+    if (!panel->open && menu_key_capture_active()) return true;
     if (event->key.repeat) return true;
 
     if (key == SDL_SCANCODE_F10 || (key == SDL_SCANCODE_ESCAPE && !panel->capturing)) {
@@ -75,12 +67,16 @@ bool sdl_key_bindings_event(SDLKeyBindings *panel, const SDL_Event *event,
         case SDL_SCANCODE_TAB:
             panel->keyboard ^= 1;
             break;
-        case SDL_SCANCODE_UP:
-            panel->action = (panel->action + ACTION_COUNT - 1) % ACTION_COUNT;
+        case SDL_SCANCODE_UP: {
+            static const unsigned previous[] = {5, 0, 3, 1, 2, 4};
+            panel->action = previous[panel->action];
             break;
-        case SDL_SCANCODE_DOWN:
-            panel->action = (panel->action + 1) % ACTION_COUNT;
+        }
+        case SDL_SCANCODE_DOWN: {
+            static const unsigned next[] = {1, 3, 4, 2, 5, 0};
+            panel->action = next[panel->action];
             break;
+        }
         case SDL_SCANCODE_RETURN:
             panel->capturing = true;
             break;
@@ -89,34 +85,4 @@ bool sdl_key_bindings_event(SDLKeyBindings *panel, const SDL_Event *event,
         }
     }
     return true;
-}
-
-void sdl_key_bindings_draw(const SDLKeyBindings *panel, SDL_Renderer *renderer)
-{
-    if (!panel->open) return;
-    static const char *const actions[] = {"Up", "Down", "Left", "Right", "Lift", "Slice"};
-    const SDL_FRect background = {132, 91, 376, 298};
-    SDL_SetRenderDrawColor(renderer, 16, 24, 31, 255);
-    SDL_RenderFillRect(renderer, &background);
-    SDL_SetRenderDrawColor(renderer, 233, 241, 247, 255);
-    SDL_RenderDebugTextFormat(renderer, 152, 113, "Keyboard %u", panel->keyboard + 1);
-    SDL_RenderDebugText(renderer, 152, 137, "Tab switches keyboard  /  Esc closes");
-    ControlDevice *device = &g_control_devices[panel->keyboard + 2];
-    for (unsigned i = 0; i < ACTION_COUNT; ++i) {
-        const float y = 163 + 27 * i;
-        if (panel->action == i) {
-            const SDL_FRect row = {148, y - 5, 344, 20};
-            SDL_SetRenderDrawColor(renderer, 34, 77, 95, 255);
-            SDL_RenderFillRect(renderer, &row);
-            SDL_SetRenderDrawColor(renderer, 233, 241, 247, 255);
-        }
-        const ControlKeyBind *bind = controls_keyboard_binding(device, i);
-        SDL_RenderDebugText(renderer, 156, y, actions[i]);
-        SDL_RenderDebugTextFormat(renderer, 332, y, "%.16s", bind->label[0] ? bind->label : "-");
-    }
-    SDL_RenderDebugTextFormat(renderer, 152, 329, "F1  Lateral aim (human)  %s",
-                              g_fine_aim ? "Fine" : "Original");
-    const char *hint = panel->capturing ? "Press a key  /  Esc cancels" : "Up / Down selects  /  Enter changes";
-    SDL_RenderDebugText(renderer, 152, 352, hint);
-    if (panel->status) SDL_RenderDebugText(renderer, 152, 370, panel->status);
 }

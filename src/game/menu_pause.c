@@ -246,6 +246,10 @@ static void cb_p17_select(MenuGadget *g)
 static void cb_p17_ok(MenuGadget *g)
 {
     (void)g;
+    if (!s_pause_page) {
+        menu_navigate_to_page("Options de jeu");
+        return;
+    }
     MenuPage *back = menu_get_page_ptr_by_name(g_in_season_mode ? "Page 16Saison" : "Page 16");
     if (back && s_pause_page) {
         g_menu_active_page = back;
@@ -296,6 +300,7 @@ static const PauseBinding kPauseBindings[] = {
     {"P16Abandon", cb_p16_abandon},
     {"P16Sauver", cb_p16_sauver},
     {"P16Charger", cb_p16_charger},
+    {"OptionsJeuCharger", cb_p16_charger},
     {"P17UpSv", cb_p17_up},
     {"P17DownSv", cb_p17_down},
     {"P17SelectPartieSv", cb_p17_select},
@@ -356,6 +361,11 @@ static int add_shortcuts(MenuPage *page, int with_restart)
 
 int menu_pause_add_shortcuts(void)
 {
+    /* Page 25 has an unnamed back action with a fixed link to the pause page.
+     * Use the same context-aware return for the arrow and the OK button. */
+    MenuPage *slots = menu_get_page_ptr_by_name("Page 25");
+    MenuGadget *back = slots ? menu_find_gadget_by_name(slots, "RetourCharger") : NULL;
+    if (back) back->callback = cb_p17_ok;
     MenuPage *local = menu_get_page_ptr_by_name("Page 16");
     MenuPage *season = menu_get_page_ptr_by_name("Page 16Saison");
     if ((local && add_shortcuts(local, 1) != 0) || (season && add_shortcuts(season, 0) != 0)) return -1;

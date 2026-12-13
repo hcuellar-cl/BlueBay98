@@ -6,6 +6,12 @@ Addresses such as `0x004061e8` refer to the 1998 Full CD 3dfx executable.
 
 ## [Unreleased]
 
+### Menus and keyboard
+
+- Use the original bitmap pages for Set keys and F10, including both keyboards. Replace stock numeric keypad labels with arrow keys, Space for Lift and left Ctrl for Slice. Show active bindings on serve.
+- Route fault, out and let calls through Umpire. Explain the slider in Sound.
+- Remove legacy preview panels and connect Exhibition Load to the match checkpoint list.
+
 ### Match fidelity
 
 - Hide the ball and its shadow until serve release and keep the bounce aid visible.

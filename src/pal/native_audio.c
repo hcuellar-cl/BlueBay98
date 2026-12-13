@@ -210,7 +210,7 @@ void pal_audio_play_sfx_id(int sfx_id, float param)
     if (sfx_id >= 0 && sfx_id < RG_SFX_TABLE_MAX && param > 0.0f) {
         int volume = g_audio_sfx_vol;
         if (sfx_id == 4 || sfx_id == 29 || sfx_id == 30) volume = g_audio_crowd_vol; /* applau1/2/18 */
-        if (sfx_id >= 5 && sfx_id <= 7) volume = g_audio_umpire_vol;                 /* faute / bonfil */
+        if (sfx_id == 3 || (sfx_id >= 5 && sfx_id <= 7)) volume = g_audio_umpire_vol;                 /* faute / bonfil */
         const int gain = clamp_gain(volume, 100);
         const float level = param < 1.0f ? param : 1.0f;
         audio_play_sound_free_chan(&g_sfx_table[sfx_id], (int)(gain * 1.27f * level), 64);

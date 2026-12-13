@@ -49,16 +49,14 @@ void player_poll_human_input(PlayerEntity *p)
     a_pressed |= pad.lift;
     b_pressed |= pad.slice;
 
-    /* Compact Mac keyboards lack the CD keypad and dedicated End key. */
-    if (dev == 2) {
-        if (!cd->enabled || cd->kbd_up.scancode == 0x48) up_pressed |= g_dinput_keys[0xc8];
-        if (!cd->enabled || cd->kbd_down.scancode == 0x50) down_pressed |= g_dinput_keys[0xd0];
-        if (!cd->enabled || cd->kbd_left.scancode == 0x4b) left_pressed |= g_dinput_keys[0xcb];
-        if (!cd->enabled || cd->kbd_right.scancode == 0x4d) right_pressed |= g_dinput_keys[0xcd];
-        if (!cd->enabled || cd->kbd_btn1.scancode == 0xd3) a_pressed |= shot_key(0x39);
-        if (!cd->enabled || cd->kbd_btn2.scancode == 0xcf) b_pressed |= shot_key(0x2a);
+    if (dev == 2 && !cd->enabled) {
+        up_pressed |= g_dinput_keys[0xc8];
+        down_pressed |= g_dinput_keys[0xd0];
+        left_pressed |= g_dinput_keys[0xcb];
+        right_pressed |= g_dinput_keys[0xcd];
+        a_pressed |= shot_key(0x39);
+        b_pressed |= shot_key(0x1d);
     }
-
     if (right_pressed) {
         mask |= 1u;
     }

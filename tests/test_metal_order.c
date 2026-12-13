@@ -637,6 +637,20 @@ static void check_pause_pages(SDLPreviewUI *ui, SDL_Renderer *renderer)
     CHECK(g_app_state == APP_STATE_MENU && !menu_pause_active() && g_match_frames_rendered == before_abandon);
     CHECK(strcmp(g_menu_active_page->page_name, "MenuPrincipal") == 0);
 
+    CHECK(menu_navigate_to_page("Options de jeu"));
+    click_gadget(ui, renderer, "OptionsJeuCharger", 0);
+    CHECK(!strcmp(g_menu_active_page->page_name, "Page 25") && !menu_pause_active());
+    CHECK(!strcmp(slot_row_gadget(0)->items[0], record.label));
+    sdl_preview_ui_step_input(ui, -1, -1, 0, 0x01);
+    CHECK(!strcmp(g_menu_active_page->page_name, "Options de jeu"));
+    click_gadget(ui, renderer, "OptionsJeuCharger", 0);
+    row = slot_row_gadget(0);
+    click_preview(ui, renderer, row->x + row->width / 2.0f, row->y + row->height / 2.0f);
+    CHECK(g_app_state == APP_STATE_MATCH && !g_match_paused && !menu_pause_active());
+    CHECK(g_score_team1.games_won == 3 && g_score_team1.points == 2);
+    sdl_preview_ui_step_input(ui, -1, -1, 0, 0x01);
+    click_gadget(ui, renderer, "P16Abandon", 0);
+    CHECK(g_app_state == APP_STATE_MENU && !menu_pause_active());
     ui->save_root = saved_root;
     char path[64];
     SDL_snprintf(path, sizeof(path), "%s/SVG0.dab", saves);
@@ -1573,6 +1587,30 @@ static void check_demo_court_and_ball(SDL_Renderer *renderer)
     if (menu_capture && *menu_capture) CHECK(SDL_SaveBMP(menu, menu_capture));
     SDL_DestroySurface(menu);
 
+    for (uint32_t i = 0; i < g_menu_system.num_pages; ++i) {
+        const MenuPage *page = &g_menu_system.pages[i];
+        if (!page->num_gadgets) continue;
+        CHECK(sdl_original_menu_handles(page));
+        if (SDL_strcasecmp(page->background_pcx, "vide.PCX")) {
+            PcxImage pcx;
+            CHECK(asset_load_pcx(page->background_pcx, &pcx) == 0 && !pcx.is_header_only);
+            asset_free_pcx(&pcx);
+        }
+    }
+    CHECK(g_control_devices[2].kbd_btn1.scancode == 0x39 && g_control_devices[2].kbd_btn2.scancode == 0x1d);
+    CHECK(g_control_devices[2].kbd_up.scancode == 0xc8 && g_control_devices[2].kbd_down.scancode == 0xd0);
+    CHECK(g_control_devices[2].kbd_left.scancode == 0xcb && g_control_devices[2].kbd_right.scancode == 0xcd);
+    const MenuPage *keys = menu_get_page_ptr_by_name("Def clavier");
+    SDLKeyBindings key_panel = { .open = true };
+    sdl_preview_ui_bindings(&ui, renderer, &key_panel);
+    CHECK(strstr(menu_find_gadget_by_name(keys, "Up1Txt")->items[0], "Up arrow"));
+    CHECK(strstr(menu_find_gadget_by_name(keys, "BLift1Txt")->items[0], "Space"));
+    CHECK(strstr(menu_find_gadget_by_name(keys, "BSlice1Txt")->items[0], "Ctrl"));
+    const MenuGadget *slice = menu_find_gadget_by_name(keys, "BSlice1");
+    sdl_preview_ui_binding_click(&key_panel, slice->x + 3, slice->y + 3);
+    CHECK(key_panel.capturing && key_panel.action == 5 && key_panel.keyboard == 0);
+    sdl_preview_ui_binding_click(&key_panel, 22, 452);
+    CHECK(!key_panel.open && !key_panel.capturing);
     if (getenv("RG98_CHECK_VENUES")) {
         check_court_previews(&ui, renderer);
         char names[RG_LOCAL_COURT_COUNT][32];

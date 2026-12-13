@@ -91,6 +91,25 @@ static int append_control_text(char *buffer, size_t capacity, size_t *used, cons
     return 1;
 }
 
+/* Upgrade only shipped keyboard-1 entries. Rebound keypad keys have explicit
+ * Keypad_N labels, so a user's intentional keypad binding survives reload. */
+void controls_apply_native_defaults(void)
+{
+    static const int native[] = {0xc8, 0xd0, 0xcb, 0xcd, 0x39, 0x1d};
+    static const int legacy[] = {0x48, 0x50, 0x4b, 0x4d, 0xd3, 0xcf};
+    static const char *const names[] = {"8", "2", "4", "6", "DEL", "END"};
+    ControlDevice *kbd = &g_control_devices[2];
+    for (unsigned i = 0; i < 6; ++i) {
+        ControlKeyBind *key = controls_keyboard_binding(kbd, i);
+        if (!kbd->enabled || (key->scancode == legacy[i] && !strcmp(key->label, names[i])) ||
+            (i == 1 && key->scancode == 0x4c && !strcmp(key->label, "5"))) {
+            key->scancode = (int16_t)native[i];
+            pal_input_key_label(native[i], key->label, sizeof(key->label));
+        }
+    }
+    kbd->enabled = 1;
+}
+
 /* VA: 0x004275d6 (TU13 controls_save_dat) */
 int controls_save_dat(const char *path)
 {

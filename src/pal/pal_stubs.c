@@ -91,7 +91,7 @@ void pal_input_key_label(int scancode, char *label, size_t size)
 {
     static const struct { uint8_t code; const char *name; } names[] = {
         {0x01, "Escape"}, {0x0e, "Backspace"}, {0x0f, "Tab"}, {0x1c, "Return"}, {0x39, "Space"},
-        {0x1d, "Left_Ctrl"}, {0x9d, "Right_Ctrl"}, {0x2a, "Left_Shift"}, {0x36, "Right_Shift"},
+        {0x1d, "Ctrl"}, {0x9d, "Right_Ctrl"}, {0x2a, "Left_Shift"}, {0x36, "Right_Shift"},
         {0xc8, "Up"}, {0xd0, "Down"}, {0xcb, "Left"}, {0xcd, "Right"},
         {0xd3, "Delete"}, {0xcf, "End"},
         {0x48, "Keypad_8"}, {0x50, "Keypad_2"}, {0x4b, "Keypad_4"}, {0x4d, "Keypad_6"},

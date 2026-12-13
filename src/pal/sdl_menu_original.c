@@ -28,22 +28,10 @@ struct OriginalMenu {
     char court_locations[RG_LOCAL_COURT_COUNT][64];
 };
 
-/* Pages drawn from rg98221.mnu. Season pages get their text from menu_season.c. */
-static const char *const original_pages[] = {
-    "MenuPrincipal", "Jouer", "Options de jeu", "Choix Terrain", "Choix Joueur",
-    "Ecran Options", "Interface jeu", "Affichage", "Sons", "Def clavier",
-    "Menu Saison", "SaisieNomNiveau", "Inscriptions", "Aide Inscr", "Debut Tournoi", "Debut Tour",
-    "Load/Save", "Arbre", "Classement", "Fin Saison", "Consultation", "Fiche Perso", "PageCoupe",
-    "Page 31", "Page Reseau", "Page 22", "Page 23", "Page 16", "Page 16Saison", "Page 25"
-};
-
+/* Both editions use the same page records. Only empty editor slots lack a UI. */
 bool sdl_original_menu_handles(const MenuPage *page)
 {
-    if (!page) return false;
-    for (size_t i = 0; i < SDL_arraysize(original_pages); ++i) {
-        if (strcmp(page->page_name, original_pages[i]) == 0) return true;
-    }
-    return false;
+    return page && page->num_gadgets != 0;
 }
 
 /* With stipple set, only pixels where (x + y) is even are kept: 0x0042b8f3 draws a gadget whose
@@ -448,6 +436,8 @@ bool sdl_original_menu_draw(OriginalMenu *menu, SDL_Renderer *renderer, const Me
     if (bg) SDL_RenderTexture(renderer, bg, NULL, &(SDL_FRect){0, 0, 640, 480});
 
     int empty_labels = 0;
+    const bool keys = !strcmp(page->page_name, "Def clavier");
+    if (keys) menu_refresh_key_labels();
     const bool affichage = strcmp(page->page_name, "Affichage") == 0;
     for (uint32_t i = 0; i < page->num_gadgets; ++i) {
         const MenuGadget *g = &page->gadgets[i];
@@ -490,7 +480,17 @@ bool sdl_original_menu_draw(OriginalMenu *menu, SDL_Renderer *renderer, const Me
         }
         if (text && text[0]) {
             const char *preset = affichage ? menu_window_preset_label(text) : NULL;
-            if (strcmp(page->page_name, "Arbre") == 0) {
+            if (keys && strstr(g->gadget_name, "Txt")) {
+                char name[32];
+                SDL_strlcpy(name, g->gadget_name, sizeof name);
+                char *suffix = strstr(name, "Txt");
+                if (!suffix) continue;
+                *suffix = 0;
+                const MenuGadget *row = menu_find_gadget_by_name(page, name);
+                const int width = label_width(menu, g->font_bank, text);
+                const int x = row ? row->x + (row->width - width) / 2 : g->x;
+                draw_text(menu, renderer, g->font_bank, x, g->y, text, 255, stippled);
+            } else if (strcmp(page->page_name, "Arbre") == 0) {
                 draw_bracket_label(menu, renderer, g, text);
             } else if (preset) {
                 /* Modern sizes replace the 1998 labels, centred where the old label was. */

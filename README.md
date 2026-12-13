@@ -77,7 +77,7 @@ open -n build-release/BlueBay98.app --args /path/to/rg98 /path/to/cd_audio
 | --- | --- | --- |
 | Move | Arrow keys | Left stick or D-pad |
 | Topspin / serve | Space (hold for depth) | South |
-| Slice | Left Shift | East or West |
+| Slice | Left Ctrl | East or West |
 | Pause / back | Escape | Start, East in menus |
 | Next camera | F5 | North |
 | HUD mode | F3 | Back |
@@ -96,7 +96,11 @@ open -n build-release/BlueBay98.app --args /path/to/rg98 /path/to/cd_audio
 
 Original aim boosts short directional presses. Fine aim removes that lateral boost for human players on keyboard and gamepad. It preserves shot power, depth and long holds. The setting persists across launches. On Mac keyboards with media keys, use Fn with the function key.
 
-The original keypad bindings from the CD's `CONTROLS.DAT` remain available.
+**Set keys** and **F10** show both keyboards on the original menu artwork. Click an action and press a key, or use Tab, Up/Down and Enter in F10. Escape cancels capture. Stock Keyboard 1 entries from the CD and RIP use arrows, Space and left Ctrl on macOS. Custom assignments are preserved. You can bind keypad keys explicitly.
+
+**Umpire** adjusts the official's fault, out and let calls. **Crowd** adjusts applause. **Effects** adjusts racket, bounce and net contact sounds. Gymnasium, Skytower and Bluebay have no crowd or official calls.
+
+Choose **Exhibition → Load** to resume a checkpoint saved from the pause menu.
 
 ## References
 

@@ -208,13 +208,6 @@ static void cb_p5_back(MenuGadget *g)
     else menu_navigate_to_page("Choix Terrain");
 }
 
-/* OptionsJeuCharger links to Page 25, the saved-options list (P17*), which is not ported. */
-static void cb_options_jeu_charger(MenuGadget *g)
-{
-    (void)g;
-    menu_navigate_to_page("Options de jeu");
-}
-
 static void cb_p3_select_terrain(MenuGadget *g)
 {
     if (g->gadget_name[0] == '1') cb_p3_up_terrain(g);
@@ -527,11 +520,19 @@ static void show_key_label(MenuPage *page, const KeyRecord *record)
     snprintf(name, sizeof(name), "%sTxt", record->gadget);
     MenuGadget *text = menu_find_gadget_by_name(page, name);
     if (!text || !text->items) return;
-    char *colon = strchr(text->items[0], ':');
-    if (!colon) return;
+    static const char *const actions[] = {"Up", "Down", "Left", "Right", "Lift", "Slice"};
     const ControlKeyBind *bind = controls_keyboard_binding(&g_control_devices[record->device], record->action);
-    const size_t used = (size_t)(colon + 1 - text->items[0]);
-    snprintf(colon + 1, sizeof(text->items[0]) - used, " %s", bind->label[0] ? bind->label : "-");
+    const char *label = bind->label[0] ? bind->label : "-";
+    switch (bind->scancode) {
+    case 0xc8: label = "Up arrow"; break;
+    case 0xd0: label = "Down arrow"; break;
+    case 0xcb: label = "Left arrow"; break;
+    case 0xcd: label = "Right arrow"; break;
+    case 0x1d: label = "Ctrl"; break;
+    }
+    if (record == s_key_capture) label = "...";
+    snprintf(text->items[0], sizeof(text->items[0]), "%s: %s", actions[record->action], label);
+    for (char *c = text->items[0]; *c; ++c) if (*c == '_') *c = ' ';
 }
 
 /* InitRedefineKeys 0x0044e56c: fill the twelve captions before Def clavier opens. */
@@ -539,6 +540,11 @@ static void cb_init_redefine_keys(MenuGadget *g)
 {
     (void)g;
     s_key_capture = NULL;
+    menu_refresh_key_labels();
+}
+
+void menu_refresh_key_labels(void)
+{
     MenuPage *page = menu_get_page_ptr_by_name("Def clavier");
     for (size_t i = 0; page && i < sizeof(kKeyRecords) / sizeof(kKeyRecords[0]); ++i) {
         show_key_label(page, &kKeyRecords[i]);
@@ -551,6 +557,7 @@ static void cb_define_key(MenuGadget *g)
     for (size_t i = 0; i < sizeof(kKeyRecords) / sizeof(kKeyRecords[0]); ++i) {
         if (ci_strcmp(g->gadget_name, kKeyRecords[i].gadget) == 0) s_key_capture = &kKeyRecords[i];
     }
+    menu_refresh_key_labels();
 }
 
 /* 0x0044e6a1: the next key is stored with its label in the selected record. Escape cancels
@@ -559,7 +566,10 @@ static void capture_key(int scancode)
 {
     const KeyRecord *record = s_key_capture;
     s_key_capture = NULL;
-    if (scancode == 0x01) return;
+    if (scancode == 0x01) {
+        menu_refresh_key_labels();
+        return;
+    }
     ControlDevice *device = &g_control_devices[record->device];
     ControlKeyBind *bind = controls_keyboard_binding(device, record->action);
     bind->scancode = (int16_t)scancode;
@@ -609,7 +619,6 @@ static const MenuBindingEntry kMenuBindings[] = {
     {"P3DownTerrain",       cb_p3_down_terrain},
     {"P5Go",                cb_p5_go},
     {"P5Back",              cb_p5_back},
-    {"OptionsJeuCharger",   cb_options_jeu_charger},
     {"P5UpPerso",           cb_p5_up_perso},
     {"P5DownPerso",         cb_p5_down_perso},
     {"P5PersoChoisi",       cb_p5_select_perso},

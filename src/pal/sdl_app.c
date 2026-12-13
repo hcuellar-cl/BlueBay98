@@ -186,6 +186,10 @@ static bool run(SDL_Window *window, SDLScene *scene, SDLPreviewUI *ui, PreviewSe
             }
             if (event.type == SDL_EVENT_MOUSE_MOTION) last_pointer_motion = SDL_GetTicksNS();
             sdl_preview_input_update(renderer, &event, &input);
+            if (key_bindings.open && input.clicked) {
+                sdl_preview_ui_binding_click(&key_bindings, input.click_x, input.click_y);
+                input.clicked = false;
+            }
         }
         Uint64 now = SDL_GetTicksNS();
         if (now < next_tick) {
@@ -279,7 +283,7 @@ static bool run(SDL_Window *window, SDLScene *scene, SDLPreviewUI *ui, PreviewSe
                 goto failed;
             }
         }
-        sdl_key_bindings_draw(&key_bindings, renderer);
+        if (key_bindings.open) sdl_preview_ui_bindings(ui, renderer, &key_bindings);
         SDL_RenderPresent(renderer);
 
         const Uint64 period = SDL_NS_PER_SECOND / (g_app_state == APP_STATE_MENU ? 28u : 30u);
@@ -428,6 +432,7 @@ int main(int argc, char **argv)
             pal_vfs_exists(controls_path) && controls_load_dat(controls_path) != 0) {
             SDL_Log("Invalid user controls file: %s", controls_path);
         }
+        controls_apply_native_defaults();
         if (save_root && pal_vfs_resolve_at(save_root, "CONTROLS.DAT", controls_path, sizeof(controls_path)) == 0)
             menu_set_controls_path(controls_path);
         if (!player_roster_matches_gender(g_menu_selected_player_idx, g_menu_selected_gender)) {
