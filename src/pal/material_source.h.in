@@ -1,0 +1,1 @@
+static const char material_source[] = R"MSL(@RG_MATERIAL_SOURCE@)MSL";

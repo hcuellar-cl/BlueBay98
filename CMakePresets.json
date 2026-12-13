@@ -1,0 +1,37 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "cacheVariables": {
+        "RG98_BUILD_SDL_APP": "ON",
+        "RG98_FULL_CD_DIR": "$env{RG98_FULL_CD_DIR}",
+        "RG98_CD_AUDIO_DIR": "$env{RG98_CD_AUDIO_DIR}"
+      }
+    },
+    {
+      "name": "release",
+      "displayName": "Release app bundle",
+      "inherits": "base",
+      "binaryDir": "${sourceDir}/build-release",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "debug-asan",
+      "displayName": "Debug with ASan and UBSan",
+      "inherits": "base",
+      "binaryDir": "${sourceDir}/build-debug-asan",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "RG98_ENABLE_SANITIZERS": "ON" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "release", "configurePreset": "release" },
+    { "name": "debug-asan", "configurePreset": "debug-asan" }
+  ],
+  "testPresets": [
+    { "name": "release", "configurePreset": "release", "output": { "outputOnFailure": true } },
+    { "name": "debug-asan", "configurePreset": "debug-asan", "output": { "outputOnFailure": true } }
+  ]
+}
