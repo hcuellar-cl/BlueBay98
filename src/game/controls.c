@@ -95,7 +95,7 @@ static int append_control_text(char *buffer, size_t capacity, size_t *used, cons
  * Keypad_N labels, so a user's intentional keypad binding survives reload. */
 void controls_apply_native_defaults(void)
 {
-    static const int native[] = {0xc8, 0xd0, 0xcb, 0xcd, 0x39, 0x1d};
+    static const int native[] = {0xc8, 0xd0, 0xcb, 0xcd, 0x2d, 0x2e};
     static const int legacy[] = {0x48, 0x50, 0x4b, 0x4d, 0xd3, 0xcf};
     static const char *const names[] = {"8", "2", "4", "6", "DEL", "END"};
     ControlDevice *kbd = &g_control_devices[2];

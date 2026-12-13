@@ -264,16 +264,16 @@ static void test_native_human_contact_and_serve(void)
         g_ball_traj[k].z = -700;
     }
     for (int k = 0; k < 3; ++k) g_ball_traj[k].y = 400;
-    g_dinput_pressed[0x39] = 1;
+    g_dinput_pressed[0x2d] = 1;
     player_p1_human_update(human);
     CHECK(g_last_hitter_node == g_team2_head && p->shot_window == 6);
-    g_dinput_pressed[0x39] = 0;
+    g_dinput_pressed[0x2d] = 0;
     for (int n = 0; n < 6; ++n) player_p1_human_update(human);
     CHECK(g_last_hitter_node == g_team2_head && p->shot_window == 0);
     for (int k = 0; k < 3; ++k) g_ball_traj[k].y = 120;
     player_p1_human_update(human);
     CHECK(g_last_hitter_node == g_team2_head);
-    g_dinput_pressed[0x39] = 1;
+    g_dinput_pressed[0x2d] = 1;
     const int sfx_before = g_pal_audio_sfx_calls;
     player_p1_human_update(human);
     CHECK(g_last_hitter_node == human && p->contact_x == 0 && p->contact_y == 120);
@@ -377,7 +377,7 @@ static void test_human_lockon_reticle_and_fatigue(void)
     for (int t = 0; t < 40; ++t) sim_rally_movement_dispatch(human);
     CHECK(p->move_speed == p->base_run_speed); /* Recovered after rest */
 
-    /* 2. State 1 Lock-On: pressing Space + Left moves player toward ball (+X) while steering reticle Left (-X) */
+    /* 2. State 1 Lock-On: pressing X + Left moves player toward ball (+X) while steering reticle Left (-X) */
     p->pos_x = 0;
     p->pos_z = -900;
     p->stroke_state = 0;
@@ -398,7 +398,7 @@ static void test_human_lockon_reticle_and_fatigue(void)
 
     memset(g_dinput_keys, 0, sizeof(g_dinput_keys));
     memset(g_dinput_pressed, 0, sizeof(g_dinput_pressed));
-    g_dinput_keys[0x39] = 1; /* Space (Button A) */
+    g_dinput_keys[0x2d] = 1; /* X (Button A) */
     g_dinput_keys[0xcb] = 1; /* Left arrow (aim left!) */
     player_p1_human_update(human);
     CHECK(p->stroke_state == 1 && p->shot_prep_active == 1 && g_aim_reticle_on == 1);

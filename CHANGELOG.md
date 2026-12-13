@@ -8,7 +8,8 @@ Addresses such as `0x004061e8` refer to the 1998 Full CD 3dfx executable.
 
 ### Menus and keyboard
 
-- Use the original bitmap pages for Set keys and F10, including both keyboards. Replace stock numeric keypad labels with arrow keys, Space for Lift and left Ctrl for Slice. Show active bindings on serve.
+- Align the six player attribute labels by measured glyph width, leaving a fixed gap before each bar.
+- Use the original bitmap pages for Set keys and F10, including both keyboards. Replace stock numeric keypad labels with arrow keys, X for Lift and C for Slice. Show active bindings on serve.
 - Route fault, out and let calls through Umpire. Explain the slider in Sound.
 - Remove legacy preview panels and connect Exhibition Load to the match checkpoint list.
 

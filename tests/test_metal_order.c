@@ -744,7 +744,7 @@ static void check_credits_page(SDLPreviewUI *ui, SDL_Renderer *renderer)
 
 /* Opt-in season endurance check. Feed the human slot only keyboard state.
  * Uses free-run movement in State 0 and steers the live 1:1 viseur16m.bnk reticle
- * during serve toss and State 1 locked strokes (holding Space to charge depth,
+ * during serve toss and State 1 locked strokes (holding X to charge depth,
  * Left/Right to aim away from the opponent). */
 static void play_keyboard_round(void)
 {
@@ -759,27 +759,27 @@ static void play_keyboard_round(void)
             /* Serve into the legal service box (even = left [-360..-50], odd = right [50..360]) */
             const int even_pt = ((g_score_team1.points + g_score_team2.points) % 2) == 0;
             const int target_x = even_pt ? -260 : 260;
-            g_dinput_keys[0x39] = (p->serve_phase == 0) || (p->serve_timer < 32);
+            g_dinput_keys[0x2d] = (p->serve_phase == 0) || (p->serve_timer < 32);
             g_dinput_keys[0xcb] = (p->serve_phase == 1) && g_aim_reticle_on && (g_aim_reticle_x > target_x + 35);
             g_dinput_keys[0xcd] = (p->serve_phase == 1) && g_aim_reticle_on && (g_aim_reticle_x < target_x - 35);
             g_dinput_keys[0xc8] = 0;
             g_dinput_keys[0xd0] = 0;
         } else if (g_is_serve_phase) {
             /* Receiving AI serve: hold neutral ready position */
-            g_dinput_keys[0x39] = 0;
+            g_dinput_keys[0x2d] = 0;
             g_dinput_keys[0xcb] = 0;
             g_dinput_keys[0xcd] = 0;
             g_dinput_keys[0xc8] = 0;
             g_dinput_keys[0xd0] = 0;
         } else if (p->stroke_state == 1) {
-            /* Locked State 1: arrows steer viseur16m.bnk reticle; Space charges depth into deep open corner */
+            /* Locked State 1: arrows steer viseur16m.bnk reticle; X charges depth into deep open corner */
             const int target_x = (opp && opp->pos_x >= 0) ? -360 : 360;
             const int target_z = 960 + (strategy % 3) * 50;
             g_dinput_keys[0xcb] = g_aim_reticle_on ? (g_aim_reticle_x > target_x + 30) : (target_x < 0 && p->hist_len < 8);
             g_dinput_keys[0xcd] = g_aim_reticle_on ? (g_aim_reticle_x < target_x - 30) : (target_x > 0 && p->hist_len < 8);
             g_dinput_keys[0xc8] = 1; /* Up = aggressive pace */
             g_dinput_keys[0xd0] = 0;
-            g_dinput_keys[0x39] = g_aim_reticle_on ? (g_aim_reticle_z < target_z) : (p->hist_len < 10);
+            g_dinput_keys[0x2d] = g_aim_reticle_on ? (g_aim_reticle_z < target_z) : (p->hist_len < 10);
         } else {
             int x = 0, z = -1050;
             if (receiving) {
@@ -800,7 +800,7 @@ static void play_keyboard_round(void)
             g_dinput_keys[0xcd] = dx > 12;
             g_dinput_keys[0xc8] = z > p->pos_z + 12;
             g_dinput_keys[0xd0] = z < p->pos_z - 12;
-            g_dinput_keys[0x39] = receiving && g_ball_pos_z < -50 && abs(x - p->pos_x) < 280;
+            g_dinput_keys[0x2d] = receiving && g_ball_pos_z < -50 && abs(x - p->pos_x) < 280;
         }
         rg_app_step_frame();
         if (receiving && !g_is_serve_phase && g_last_hitter_node == g_team1_head) returns++;
@@ -1396,7 +1396,7 @@ static void check_match_setup(DemoFrame *frame, SDLPreviewUI *ui, SDL_Renderer *
     sdl_preview_input_update(renderer, &key, &input);
     key.key.type = SDL_EVENT_KEY_DOWN;
     key.key.down = true;
-    key.key.scancode = SDL_SCANCODE_SPACE;
+    key.key.scancode = SDL_SCANCODE_X;
     sdl_preview_input_update(renderer, &key, &input);
     rg_app_step_frame();
     CHECK(g_team1_head->entity->serve_phase == 1 && g_ball_hidden_flag);
@@ -1409,7 +1409,7 @@ static void check_match_setup(DemoFrame *frame, SDLPreviewUI *ui, SDL_Renderer *
     pal_video_set_scene_visitor(NULL, NULL);
     CHECK(g_menu_rebound_aid && g_aim_reticle_on && g_aim_reticle_z > 0 && frame->markers == 1);
     const int16_t ret_z_early = g_aim_reticle_z;
-    /* Holding Space during toss charges shot_depth_byte and advances viseur16m.bnk deeper on court */
+    /* Holding X during toss charges shot_depth_byte and advances viseur16m.bnk deeper on court */
     for (int t = 0; t < 10; ++t) rg_app_step_frame();
     CHECK(g_aim_reticle_on && g_aim_reticle_z > ret_z_early);
     /* With the aid off, 0x0041a681 only counts the up/down taps: no marker. */
@@ -1431,7 +1431,7 @@ static void check_match_setup(DemoFrame *frame, SDLPreviewUI *ui, SDL_Renderer *
     CHECK(expected.x == -191 && expected.y == 293 && expected.z == 1121);
     far->serve_timer = 0;
     CHECK(impact > 33);
-    /* Hold Space through tick 33 (matching Amateur serve depth under x86 Magnus cd=0.7). */
+    /* Hold X through tick 33 (matching Amateur serve depth under x86 Magnus cd=0.7). */
     for (int tick = 13; tick <= impact; ++tick) {
         if (tick == 34) {
             key.key.type = SDL_EVENT_KEY_UP;
@@ -1454,7 +1454,7 @@ static void check_match_setup(DemoFrame *frame, SDLPreviewUI *ui, SDL_Renderer *
     CHECK(server->model_frame == player_models_clip_contact_frame(server->model_clip));
     CHECK(server->pos_x == locked_x + 20 && server->pos_z == locked_z + 51);
     CHECK(g_ball_pos_x == locked_x + 31 && g_ball_pos_y == 293 && g_ball_pos_z == locked_z + 132);
-    const SDL_Scancode approach[] = {SDL_SCANCODE_LEFT, SDL_SCANCODE_UP, SDL_SCANCODE_SPACE};
+    const SDL_Scancode approach[] = {SDL_SCANCODE_LEFT, SDL_SCANCODE_UP, SDL_SCANCODE_X};
     for (size_t i = 0; i < SDL_arraysize(approach); ++i) {
         key.key.type = SDL_EVENT_KEY_DOWN;
         key.key.down = true;
@@ -1597,20 +1597,42 @@ static void check_demo_court_and_ball(SDL_Renderer *renderer)
             asset_free_pcx(&pcx);
         }
     }
-    CHECK(g_control_devices[2].kbd_btn1.scancode == 0x39 && g_control_devices[2].kbd_btn2.scancode == 0x1d);
+    CHECK(g_control_devices[2].kbd_btn1.scancode == 0x2d && g_control_devices[2].kbd_btn2.scancode == 0x2e);
     CHECK(g_control_devices[2].kbd_up.scancode == 0xc8 && g_control_devices[2].kbd_down.scancode == 0xd0);
     CHECK(g_control_devices[2].kbd_left.scancode == 0xcb && g_control_devices[2].kbd_right.scancode == 0xcd);
     const MenuPage *keys = menu_get_page_ptr_by_name("Def clavier");
     SDLKeyBindings key_panel = { .open = true };
     sdl_preview_ui_bindings(&ui, renderer, &key_panel);
     CHECK(strstr(menu_find_gadget_by_name(keys, "Up1Txt")->items[0], "Up arrow"));
-    CHECK(strstr(menu_find_gadget_by_name(keys, "BLift1Txt")->items[0], "Space"));
-    CHECK(strstr(menu_find_gadget_by_name(keys, "BSlice1Txt")->items[0], "Ctrl"));
+    CHECK(strstr(menu_find_gadget_by_name(keys, "BLift1Txt")->items[0], "X"));
+    CHECK(!strcmp(menu_find_gadget_by_name(keys, "BSlice1Txt")->items[0], "Slice: C"));
     const MenuGadget *slice = menu_find_gadget_by_name(keys, "BSlice1");
     sdl_preview_ui_binding_click(&key_panel, slice->x + 3, slice->y + 3);
     CHECK(key_panel.capturing && key_panel.action == 5 && key_panel.keyboard == 0);
     sdl_preview_ui_binding_click(&key_panel, 22, 452);
     CHECK(!key_panel.open && !key_panel.capturing);
+    /* Measure the last white glyph pixel, excluding the black BNK outline. */
+    const MenuPage *card = menu_get_page_ptr_by_name("Choix Joueur");
+    CHECK(card && sdl_original_menu_draw(ui.original, renderer, card));
+    SDL_Surface *stats = SDL_RenderReadPixels(renderer, NULL);
+    CHECK(stats);
+    int rows = 0;
+    for (uint32_t i = 0; i < card->num_gadgets; ++i) {
+        const MenuGadget *bar = &card->gadgets[i];
+        if (bar->gadget_type != 1026) continue;
+        int last = -1;
+        for (int y = bar->y - 4; y < bar->y + 11; ++y) {
+            for (int x = bar->x - 24; x < bar->x; ++x) {
+                Uint8 r, g, b;
+                CHECK(SDL_ReadSurfacePixel(stats, x, y, &r, &g, &b, NULL));
+                if (r > 215 && g > 215 && b > 215 && x > last) last = x;
+            }
+        }
+        CHECK(bar->x - last >= 13 && bar->x - last <= 16);
+        ++rows;
+    }
+    CHECK(rows == 6);
+    SDL_DestroySurface(stats);
     if (getenv("RG98_CHECK_VENUES")) {
         check_court_previews(&ui, renderer);
         char names[RG_LOCAL_COURT_COUNT][32];

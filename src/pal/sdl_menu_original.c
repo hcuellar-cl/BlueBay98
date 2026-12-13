@@ -436,6 +436,7 @@ bool sdl_original_menu_draw(OriginalMenu *menu, SDL_Renderer *renderer, const Me
     if (bg) SDL_RenderTexture(renderer, bg, NULL, &(SDL_FRect){0, 0, 640, 480});
 
     int empty_labels = 0;
+    const bool player_card = !strcmp(page->page_name, "Choix Joueur");
     const bool keys = !strcmp(page->page_name, "Def clavier");
     if (keys) menu_refresh_key_labels();
     const bool affichage = strcmp(page->page_name, "Affichage") == 0;
@@ -480,7 +481,22 @@ bool sdl_original_menu_draw(OriginalMenu *menu, SDL_Renderer *renderer, const Me
         }
         if (text && text[0]) {
             const char *preset = affichage ? menu_window_preset_label(text) : NULL;
-            if (keys && strstr(g->gadget_name, "Txt")) {
+            /* Both editions place the six captions beside type-1026 bars.
+             * Their authored X offsets depend on the original language. */
+            const MenuGadget *bar = NULL;
+            if (player_card && g->gadget_type == 2) {
+                for (uint32_t j = 0; j < page->num_gadgets; ++j) {
+                    const MenuGadget *candidate = &page->gadgets[j];
+                    if (candidate->gadget_type == 1026 && abs((int)candidate->y - g->y) <= 6) {
+                        bar = candidate;
+                        break;
+                    }
+                }
+            }
+            if (bar) {
+                const int x = bar->x - 12 - label_width(menu, g->font_bank, text);
+                draw_text(menu, renderer, g->font_bank, x, bar->y - 4, text, 255, stippled);
+            } else if (keys && strstr(g->gadget_name, "Txt")) {
                 char name[32];
                 SDL_strlcpy(name, g->gadget_name, sizeof name);
                 char *suffix = strstr(name, "Txt");

@@ -54,8 +54,8 @@ void player_poll_human_input(PlayerEntity *p)
         down_pressed |= g_dinput_keys[0xd0];
         left_pressed |= g_dinput_keys[0xcb];
         right_pressed |= g_dinput_keys[0xcd];
-        a_pressed |= shot_key(0x39);
-        b_pressed |= shot_key(0x1d);
+        a_pressed |= shot_key(0x2d);
+        b_pressed |= shot_key(0x2e);
     }
     if (right_pressed) {
         mask |= 1u;
